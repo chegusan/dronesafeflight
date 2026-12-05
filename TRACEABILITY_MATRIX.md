@@ -176,7 +176,7 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-DATA-003 ★ | Unit + integration | DS-AC-003, SR-DATA-003, SRS-DAT-001, SRS-FCT-005 | Join on exact timestamps only; duplicate/unordered/missing timestamps → incomplete. | Not Run |
 | DSF-TC-DATA-004 ★ | Unit + component | DS-AC-004, SRS-WEA-007, SRS-ASM-006, SRS-DAT-001 | Null/malformed/non-finite distinguishable from 0; critical ones prevent Favourable. | Not Run |
 | DSF-TC-CACHE-001 ★ | Integration + E2E | DS-AC-008, SR-DATA-005, SRS-DAT-005, D-011; AT-010 | Invalid refresh never replaces last valid in-memory forecast; retained data labelled with age; never called live. | Not Run |
-| DSF-TC-READINESS-001 | Manual + review | DS-AC-009 | D-012 coverage contract implemented, variable/null contract, browser-origin CORS evidence, Open-Meteo terms/attribution reviewed. | Not Run |
+| DSF-TC-READINESS-001 | Manual + review | DS-AC-009 | D-012 coverage contract implemented, variable/null contract, browser-origin CORS evidence, Open-Meteo terms/attribution reviewed. | Partial — browser CORS + terms evidence (P01-A); adapter contract pending P01-B |
 | DSF-TC-DAT-001 | E2E | SRS-DAT-006, -007 (SHOULD) | Last location, profile, units, daylight setting restored after reload; nothing else stored. | Not Run |
 | DSF-TC-UI-001 | Manual + E2E | SRS-UI-001, -006 | Layout usable at phone and desktop widths; touch, mouse and keyboard navigation of forecast hours. | Not Run |
 | DSF-TC-UI-002 | Manual review | SRS-UI-002; URS §6 | Location, current conditions, status and next window visible on the primary screen without navigation. | Not Run |

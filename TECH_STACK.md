@@ -16,6 +16,7 @@ The stack is intended to keep the application portable: Vite builds static web a
 |---|---|---|
 | Language | TypeScript | Application and domain code |
 | UI | React | Interactive single-page frontend |
+| UI type definitions | @types/react, @types/react-dom (devDependencies) | TypeScript strict JSX typing for React 19; owner-approved addition, see AD-012 |
 | Development/build | Vite | Local development and static production build |
 | Styling | Tailwind CSS | Responsive styling |
 | Icons | Lucide | Interface iconography |
