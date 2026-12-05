@@ -6,6 +6,10 @@
 
 This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
 
+## Owner delegation (2026-12-05)
+
+Agus delegated automatic mode for the MVP (Phases 00–03). Phase exit sign-off is given by the orchestrating agent only after a different-vendor review passes with all gates green; each close is announced on Discord. TECH_STACK npm dependencies are pre-approved. Every agent decision is logged in `AGENT_DECISIONS.md` for owner review. Full terms: `AGENT_DECISIONS.md` → Owner delegation.
+
 ## Phase board
 
 | Phase | Name | Status | Authorized by / date | Exit sign-off |
@@ -49,7 +53,7 @@ Each amendment bumps the document to v1.1, keeps status "Proposed", lists the ch
 | P00-05 | In `DATA_SOURCES.md` §4, state the wind direction convention: direction the wind blows **from**, degrees true, 0–360 (SRS-WND-006). | SRS-WND-006 | Draft complete in proposed package; owner review pending |
 | P00-06 | Amend `IMPLEMENTATION_PLAN.md`: rename §6 "Codex execution protocol" to "Agent execution protocol" and point it to `AGENTS.md`; replace "Codex" elsewhere; reduce Phase 04 scope to shell precache + preferences (D-011); add cross-vendor verification to Phases 01–02; remove "URS/SysRS/SRS unavailable" text. | AGENTS.md, D-011 | Draft complete in proposed package; owner review pending |
 | P00-07 | Draft user-facing wording for: forecast limitations (SRS-FCT-006), hourly ≠ continuous (SRS-WIN-006), guidance-only + airspace not verified (SRS-ASM-008/009), pilot-review window label (D-003), 180 m label (D-002). Put it in `SAFETY_RULES.md` as an appendix marked "Proposed copy — owner approval required". | SRS, D-002, D-003 | Draft complete in proposed package; owner review pending |
-| P00-08 | Pin Node.js LTS version (`.nvmrc` + `package.json` `engines`) and record it here. Scaffold nothing else. | TECH_STACK | Not started |
+| P00-08 | Pin Node.js LTS version (`.nvmrc` + `package.json` `engines`) and record it here. Scaffold nothing else. | TECH_STACK | Done 2026-12-05: Node 26 (`.nvmrc` `26`, `engines.node` `>=26 <27`; dev host v26.13.1). See AGENT_DECISIONS AD-001 |
 
 ## Owner actions (Agus)
 
@@ -65,7 +69,7 @@ Each amendment bumps the document to v1.1, keeps status "Proposed", lists the ch
 
 ## Blockers
 
-- P00-08 remains incomplete: no exact Node.js LTS pin was supplied or approved. No `.nvmrc`, `package.json`, dependency change, or project scaffolding was created.
+- ~~P00-08 Node pin~~ resolved 2026-12-05 (AD-001).
 - `TECHNICAL_VALIDATION.md` / original TD-001 report was not supplied; historical case IDs and raw evidence cannot be verified. Existing secondary summaries are retained as summaries only.
 - F-001–F-008 are approved interpretations; proposed supporting-document revisions await owner review. O-005/Phase 01 gate remains open.
 
@@ -81,3 +85,4 @@ _No other blocker recorded._ Format: date · agent (harness/vendor/model) · tas
 | 2026-12-05 | claude.ai / Anthropic / Claude Opus 5.5 | 00 setup | DECISIONS v1.3 (D-014 corrected to Ubuntu Server, D-015 critical tests); RTM v1.3; AGENTS.md rule 7 (no public exposure) | P00-01 to P00-08 | O-005 |
 
 | 2026-12-05 | OpenAI / Codex | 00 documentation reconciliation | Drafted proposed v1.1 amendments to six dependent documents; recorded approved F-001–F-008 in DECISIONS v1.4; updated status, RTM and changelog; no implementation | Owner review of proposed package; complete P00-08 separately; then owner sign-off before Phase 01 | Original TD-001 source absent; proposed docs not approved |
+| 2026-12-05 | Hermes / Anthropic / Claude Opus 5.5 | 00 setup | git repo initialised (baseline commit as received); URS.MD archived (AD-002); P00-08 Node 26 pin (AD-001); delegation recorded; AGENT_DECISIONS.md created | Different-vendor review of P00-01…P00-07, then Phase 00 close | O-005 handled under delegation (AD-004) |
