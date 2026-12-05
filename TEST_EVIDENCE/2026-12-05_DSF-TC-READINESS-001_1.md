@@ -53,4 +53,4 @@ Sources: https://open-meteo.com/en/terms and https://open-meteo.com/en/licence (
 Result: Pass for the P01-A scope (browser CORS, lint guard, terms review). The test case as a whole stays Partial until P01-B proves the adapter contract.
 Defect ID: none
 Implementer (harness / vendor / model): Claude Code / Anthropic / Claude Sonnet 5.5 (dispatched by polly)
-Verifier (harness / vendor / model): pending (a different-vendor verifier is required for Phase 01 per AGENTS.md §5)
+Verifier (harness / vendor / model): Polly → codex / OpenAI / GPT-6 (session 339b86ddc0da485e9793c2fda9edf50b, PASS); gates and e2e re-run by Hermes / Anthropic / Claude Opus 5.5 on 1db7d61 — all exit 0, Chromium 159.0.8154.6
