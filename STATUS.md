@@ -66,6 +66,7 @@ Each amendment bumps the document to v1.1, keeps status "Proposed", lists the ch
 | O-005 | Review P00-01 to P00-07 and approve the proposed documents (agreed 2026-12-05; review pending until agents finish) | Phase 01 entry |
 | O-006 | ✅ Done 2026-12-05 → D-013 | — |
 | O-007 | ✅ Done 2026-12-05 → D-014 (Ubuntu Server home server) | — |
+| O-008 | Confirm label fixes in approved docs: DECISIONS v1.4 has no "Revision 1.4" note; TECH_STACK reads "Version 1.1 — proposed / Status: Approved" (AD-006, review 1) | — (document control only) |
 
 ## Blockers
 
