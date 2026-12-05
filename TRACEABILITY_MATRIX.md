@@ -5,28 +5,8 @@
 **Status:** Proposed for review — not approved  
 **Date:** 2026-12-05  
 **Supersedes:** v1.1. v1.2 applies DSF-DEC-001 v1.1: D-012 unblocks FCT-001/AT-004; D-005b withdrawn; second profile is DJI Mini 5 Pro.  
+**Revision note:** review-1 fixes (reviews/p00-docs-review-1.md); document version remains v1.4.
 **Naming note:** Requirement IDs keep their FlightWeather-era prefixes (`UR-`, `SYS-`, `SRS-`, `AT-`). They are never renumbered.
-
-## Reconciliation amendment — approved interpretations, proposed document revision
-
-**Change status:** Owner-approved findings F-001–F-008 are controlling interpretations for this reconciliation. This amendment proposes document text for review; it does not approve the revised supporting documents or authorize implementation. The approved URS/SysRS/SRS requirement text and identifiers remain unchanged. The Phase 00 baseline ZIP remains controlling for those documents and for DECISIONS v1.3, STATUS, AGENTS and RTM v1.3 except where this dated amendment records an approved finding.
-
-- **F-001 — stale data and adverse weather:** data validity and weather severity are independent findings. Stale input prevents windows and yields Insufficient data; known adverse findings remain visible with a stale warning. No window is generated.
-- **F-002 — horizon:** 73 hourly samples represent 72 elapsed hourly intervals when both endpoints are included. Exclude expired intervals; never extend a window beyond validated coverage; verify requested rolling-horizon coverage separately.
-- **F-003 — missing critical inputs:** missing critical data yields Insufficient data unless another valid input establishes Unfavourable. Preserve both findings.
-- **F-004 — verification:** documentation changes require consistency, versioning and traceability checks. Software changes require the applicable automated tests, static checks and regression suite.
-- **F-005 — performance:** five seconds is a recommended target, not a mandatory release threshold. Record cold and warm measurements and device, browser and network conditions.
-- **F-006 — offline:** cache the application shell only; LocalStorage is for preferences; do not persist weather responses. Offline reload must say forecast unavailable. During a session retain last valid in-memory forecast on refresh failure, with retrieval time and age.
-- **F-007 — document control:** preserve approved IDs; record revisions and cross references; distinguish approved baseline from proposed amendments.
-- **F-008 — deployment gates:** Phase 05 authorizes private deployment of a verified release candidate. Phase 06 verifies the deployed artifact, HTTPS, private access and rollback. Phase 07 performs personal validation and user acceptance.
-
-### Decisions and limits applied
-
-The amendment also applies existing approved decisions D-002–D-015: assessment heights 10/80/120 m; 180 m information-only; Favourable and Pilot-review windows (minimum 2 slots); Ageing (>30 and <=120 min) imposes at least Caution; Stale (>120 min) is Insufficient; critical variables and WMO mapping per D-006/D-007; thresholds may only be tightened per D-008; 73-sample inclusive coverage per D-012; approved profile/device/deployment decisions remain as recorded. Exact wind boundaries use the expressions in `SAFETY_RULES.md`, not rounded m/s substitutes. Forecast persistence and runtime weather-response caching are excluded from MVP.
-
-### Historical evidence limitation
-
-`TECHNICAL_VALIDATION.md` / the original TD-001 report was not among the supplied files or the baseline ZIP. No historical report has been recreated or claimed as verified. `TECH_STACK.md` and the RTM retain only their existing secondary summary, explicitly marked as unverified source evidence.
 
 ## 1. Chain and sources
 
@@ -37,12 +17,12 @@ The amendment also applies existing approved decisions D-002–D-015: assessment
 | URS | FW-URS-001 v1.0 | Approved 2026-12-05 |
 | SysRS | FW-SYSRS-001 v1.0 | Approved 2026-12-05 |
 | SRS | FW-SRS-001 v1.0 | Approved 2026-12-05 |
-| Decisions | DSF-DEC-001 v1.3 | Approved 2026-12-05 |
-| Data sources | DSF-DSS-001 v1.0 | Proposed; amendments pending per DSF-DEC-001 |
-| Safety rules | DSF-SAR-001 v1.0 | Proposed; amendments pending per DSF-DEC-001 |
-| Architecture | ARCHITECTURE.md v1.0 | Proposed; module names below are candidates |
-| Test strategy | DSF-TS-001 v1.0 | Proposed |
-| TD-001 | Original report unavailable | Summary only; browser CORS partial |
+| Decisions | DSF-DEC-001 v1.4 | Approved 2026-12-05 |
+| Data sources | DSF-DSS-001 v1.1 | Proposed |
+| Safety rules | DSF-SAR-001 v1.1 | Proposed |
+| Architecture | ARCHITECTURE.md v1.1 | Proposed; module names below are candidates |
+| Test strategy | DSF-TS-001 v1.1 | Proposed |
+| TD-001 | Historical summary only; underlying evidence unverified | Summary notes browser CORS partial |
 
 ## 2. Parent mapping (URS ↔ SysRS)
 
@@ -66,7 +46,7 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-LOC-005 | MUST | SYS-004 | UR-004 | features/locations; features/forecast | — | DSF-TC-LOC-003 | AT-003 | Not Run |
 | SRS-LOC-006 | MUST | SYS-002 | UR-002 | features/locations | DS-AC-005 | DSF-TC-LOC-001 | AT-002 | Not Run |
 | SRS-LOC-007 | MUST | SYS-005 | UR-005 | domain/location; adapters/openmeteo | DS-AC-001 | DSF-TC-LOC-003, DSF-TC-FCT-003 | AT-020 | Not Run |
-| SRS-WEA-001 | MUST | SYS-004 | UR-004 | adapters/openmeteo; features/forecast | DS-AC-001 | DSF-TC-WEA-001 | AT-001 | Not Run |
+| SRS-WEA-001 | MUST | SYS-004 | UR-004 | adapters/openmeteo; features/forecast | DATA_SOURCES §4 current mapping | DSF-TC-WEA-001 | AT-001 | Not Run |
 | SRS-WEA-002 | MUST | SYS-004, SYS-006 | UR-004, UR-006 | features/forecast | DS-AC-004 | DSF-TC-WEA-001 | — | Not Run |
 | SRS-WEA-003 | MUST | SYS-004 | UR-004 | features/forecast | SR-DAY-003 | DSF-TC-WEA-002 | — | Not Run |
 | SRS-WEA-004 | MUST | SYS-004 | UR-004 | features/forecast | DS-AC-002 | DSF-TC-WEA-001 | — | Not Run |
@@ -79,13 +59,13 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-FCT-003 | MUST | SYS-005 | UR-005 | features/forecast | — | DSF-TC-FCT-002 | AT-005 | Not Run |
 | SRS-FCT-004 | MUST | SYS-005 | UR-005 | shared/time; features/forecast | DS-AC-001 | DSF-TC-FCT-003 | AT-020 | Not Run |
 | SRS-FCT-005 | MUST | SYS-013 | UR-013 | domain/weather; features/forecast | DS-AC-003, SR-DATA-003, SR-WIN-002, D-012 | DSF-TC-FCT-001, DSF-TC-DATA-003 ★ | — | Not Run |
-| SRS-FCT-006 | MUST | SYS-SAF-006 | Constraint | features/forecast | Gap: no rule text yet (STATUS task P00-07) | DSF-TC-FCT-004 ★ | — | Not Run |
+| SRS-FCT-006 | MUST | SYS-SAF-006 | Constraint | features/forecast | SAFETY_RULES Appendix A proposed copy | DSF-TC-FCT-004 ★ | — | Not Run |
 | SRS-WND-001 | MUST | SYS-007 | UR-007 | features/wind | D-002 | DSF-TC-WND-001 | AT-006 | Not Run |
 | SRS-WND-002 | MUST | SYS-007 | UR-007 | features/wind | D-002 | DSF-TC-WND-001 | AT-006 | Not Run |
 | SRS-WND-003 | MUST | SYS-006 | UR-006 | features/wind | SR-ALT-004 | DSF-TC-WND-002 | — | Not Run |
 | SRS-WND-004 | MUST | SYS-007 | UR-007 | — | D-002 | — | AT-019 | **N/A (D-002: no interpolation)** |
 | SRS-WND-005 | MUST | SYS-SAF-008 | Constraint | domain/assessment; features/wind | SR-ALT-001–003 | DSF-TC-SAFETY-ALT-001 ★ | — | Not Run |
-| SRS-WND-006 | MUST | SYS-006 | UR-006 | adapters/openmeteo; features/wind | Direction "from", degrees true (STATUS task P00-05) | DSF-TC-WND-002 | — | Not Run |
+| SRS-WND-006 | MUST | SYS-006 | UR-006 | adapters/openmeteo; features/wind | Direction "from", degrees true (DATA_SOURCES §4) | DSF-TC-WND-002 | — | Not Run |
 | SRS-WND-007 | MUST | SYS-007 | UR-007 | features/wind | — | DSF-TC-FCT-002 | AT-005 | Not Run |
 | SRS-WND-008 | MUST | SYS-SAF-007 | Constraint | features/wind | D-002 | DSF-TC-WND-003 ★ | — | Not Run |
 | SRS-DRN-001 | MUST | SYS-009 | UR-009 | domain/drone; features/settings | D-010 | DSF-TC-PROFILE-002 ★ | — | Not Run |
@@ -110,7 +90,7 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-WIN-003 | MUST | SYS-008 | UR-008 | domain/assessment; features/assessment | SR-WIN-003 | DSF-TC-WINDOW-002 ★ | — | Not Run |
 | SRS-WIN-004 | MUST | SYS-008 | UR-008 | features/assessment | D-003 | DSF-TC-WINDOW-002 ★ | AT-013 | Not Run |
 | SRS-WIN-005 | MUST | SYS-SAF-002 | Constraint | domain/assessment | SR-WIN-*, SR-DATA-001, D-004 | DSF-TC-WINDOW-001 ★ | — | Not Run |
-| SRS-WIN-006 | MUST | SYS-SAF-006 | Constraint | features/assessment | Gap: wording (STATUS task P00-07) | DSF-TC-FCT-004 ★ | — | Not Run |
+| SRS-WIN-006 | MUST | SYS-SAF-006 | Constraint | features/assessment | Proposed forecast/hourly copy in SAFETY_RULES Appendix A | DSF-TC-FCT-004 ★ | — | Not Run |
 | SRS-UI-001 | MUST | SYS-011 | UR-011 | presentation | — | DSF-TC-UI-001 | — | Not Run |
 | SRS-UI-002 | MUST | SYS-NF-007 | Constraint | presentation | URS §6 (30-second target) | DSF-TC-UI-002 | — | Not Run |
 | SRS-UI-003 | MUST | SYS-NF-007 | Constraint | presentation | — | DSF-TC-UI-003 | — | Not Run |
@@ -255,14 +235,14 @@ See `DECISIONS.md` "Open" table (O-005) and `STATUS.md`.
 
 ## Reconciliation traceability for F-001–F-008
 
-Requirement, acceptance-test and DSF-TC identifiers in v1.3 are retained verbatim. Existing execution statuses remain Not Run; no implementation or test execution is implied by this documentation change. The following links reconcile the approved findings to existing identifiers and strategy gates:
+Requirement, acceptance-test and DSF-TC identifiers are retained verbatim; RTM version remains v1.4. Existing execution statuses remain Not Run; no implementation or test execution is implied by this documentation change. The following links reconcile the approved findings to existing identifiers and strategy gates:
 
 | Finding | Existing trace links | Verification expectation / disposition |
 |---|---|---|
 | F-001 | SRS-ASM-003/005/006; SR-DATA-001/002/004; DSF-TC-SAFETY-DATA-001 ★, DSF-TC-FRESH-001 ★ | Stale means Insufficient/no windows; preserve known adverse findings and show stale warning. |
 | F-002 | SRS-FCT-001/005; D-012; AT-004; DSF-TC-FCT-001, DSF-TC-DATA-003 ★, DSF-TC-WINDOW-001 ★ | 73 inclusive samples cover 72 elapsed hourly intervals; test rolling coverage separately; exclude expired intervals; do not extend windows. |
 | F-003 | SRS-ASM-003/005/006; SYS-SAF-002/004; DSF-TC-SAFETY-DATA-001 ★ | Missing critical input gives Insufficient; valid adverse input remains Unfavourable and both findings are visible. |
-| F-004 | AGENTS.md §5; TEST_STRATEGY G1/G3/G9; RTM §7 | Documentation verification checks consistency, versions and links; software verification checks required automated/static/regression evidence. |
+| F-004 | AGENTS.md §8 (reconciliation verification); TEST_STRATEGY G1/G3/G9; RTM §7 | Documentation verification checks consistency, versions and links; software verification checks required automated/static/regression evidence. |
 | F-005 | SRS-NF-008; DSF-TC-NF-006 | Five seconds is recommended only; record cold/warm results and context. |
 | F-006 | D-011; SRS-DAT-005/006/007; DSF-TC-CACHE-001 ★, DSF-TC-DAT-001 | App shell only, preferences only in LocalStorage, no persisted weather response; offline reload unavailable; last valid forecast may remain in memory during the session with age/provenance. |
 | F-007 | AGENTS.md §2; all approved UR/SYS/SRS/AT identifiers | Preserve identifiers and baseline; amendments remain proposed until sign-off; maintain revision history and correct links. |

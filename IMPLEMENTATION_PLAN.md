@@ -3,36 +3,19 @@
 **Document ID:** DSF-IP-001  
 **Version:** 1.1 — proposed  
 **Status:** Proposed for approval  
-**Date:** 2026-12-04  
+**Date:** 2026-12-05  
 **Language:** English  
 **Planning estimate:** 16–29 hours, excluding Phase 07 personal validation (1–2 weeks)
 
-## Reconciliation amendment — approved interpretations, proposed document revision
+## Revision note
 
-**Change status:** Owner-approved findings F-001–F-008 are controlling interpretations for this reconciliation. This amendment proposes document text for review; it does not approve the revised supporting documents or authorize implementation. The approved URS/SysRS/SRS requirement text and identifiers remain unchanged. The Phase 00 baseline ZIP remains controlling for those documents and for DECISIONS v1.3, STATUS, AGENTS and RTM v1.3 except where this dated amendment records an approved finding.
-
-- **F-001 — stale data and adverse weather:** data validity and weather severity are independent findings. Stale input prevents windows and yields Insufficient data; known adverse findings remain visible with a stale warning. No window is generated.
-- **F-002 — horizon:** 73 hourly samples represent 72 elapsed hourly intervals when both endpoints are included. Exclude expired intervals; never extend a window beyond validated coverage; verify requested rolling-horizon coverage separately.
-- **F-003 — missing critical inputs:** missing critical data yields Insufficient data unless another valid input establishes Unfavourable. Preserve both findings.
-- **F-004 — verification:** documentation changes require consistency, versioning and traceability checks. Software changes require the applicable automated tests, static checks and regression suite.
-- **F-005 — performance:** five seconds is a recommended target, not a mandatory release threshold. Record cold and warm measurements and device, browser and network conditions.
-- **F-006 — offline:** cache the application shell only; LocalStorage is for preferences; do not persist weather responses. Offline reload must say forecast unavailable. During a session retain last valid in-memory forecast on refresh failure, with retrieval time and age.
-- **F-007 — document control:** preserve approved IDs; record revisions and cross references; distinguish approved baseline from proposed amendments.
-- **F-008 — deployment gates:** Phase 05 authorizes private deployment of a verified release candidate. Phase 06 verifies the deployed artifact, HTTPS, private access and rollback. Phase 07 performs personal validation and user acceptance.
-
-### Decisions and limits applied
-
-The amendment also applies existing approved decisions D-002–D-015: assessment heights 10/80/120 m; 180 m information-only; Favourable and Pilot-review windows (minimum 2 slots); Ageing (>30 and <=120 min) imposes at least Caution; Stale (>120 min) is Insufficient; critical variables and WMO mapping per D-006/D-007; thresholds may only be tightened per D-008; 73-sample inclusive coverage per D-012; approved profile/device/deployment decisions remain as recorded. Exact wind boundaries use the expressions in `SAFETY_RULES.md`, not rounded m/s substitutes. Forecast persistence and runtime weather-response caching are excluded from MVP.
-
-### Historical evidence limitation
-
-`TECHNICAL_VALIDATION.md` / the original TD-001 report was not among the supplied files or the baseline ZIP. No historical report has been recreated or claimed as verified. `TECH_STACK.md` and the RTM retain only their existing secondary summary, explicitly marked as unverified source evidence.
+Review-1 fixes (reviews/p00-docs-review-1.md); DECISIONS.md v1.4 controls approved policy. This document remains Proposed v1.1 pending owner review.
 
 ## 1. Purpose, authority, and status
 
-This plan is the proposed execution sequence for the frontend-first DroneSafeFlight MVP. It is not approval to begin implementation. Approval of this plan does not approve any proposed source document or resolve its open decisions. `TECH_STACK.md` v1.0 is the only inspected technical baseline marked Approved. `ARCHITECTURE.md` v1.0 is Proposed for review; `DATA_SOURCES.md` (DSF-DSS-001 v1.0), `SAFETY_RULES.md` (DSF-SAR-001 v1.0), `TEST_STRATEGY.md` (DSF-TS-001 v1.0), and `TRACEABILITY_MATRIX.md` (DSF-RTM-001 v1.0) are proposals, not approved requirements. The approved URS, SysRS, and SRS are supplied in the controlling Phase 00 ZIP; the original TD-001 report is not supplied.
+This plan is the proposed execution sequence for the frontend-first DroneSafeFlight MVP. It is not approval to begin implementation. Approval of this plan does not approve the proposed supporting documents or authorize implementation. `TECH_STACK.md` v1.0 is Approved. `ARCHITECTURE.md` v1.1, `DATA_SOURCES.md` DSF-DSS-001 v1.1, `SAFETY_RULES.md` DSF-SAR-001 v1.1, `TEST_STRATEGY.md` DSF-TS-001 v1.1, and `TRACEABILITY_MATRIX.md` DSF-RTM-001 v1.4 remain Proposed pending review. Approved URS, SysRS, and SRS are v1.0. The TD-001 summary remains unverified source evidence.
 
-Requirement links below therefore quote exact IDs available in the proposed data, safety, and traceability documents. They are provisional references, not verified mappings to approved URS/SysRS/SRS. Do not invent missing IDs or claim complete requirements traceability. The exact test IDs in DSF-RTM-001 are also proposed and remain Not Run. Any phase affected by unresolved safety or data-contract policy must stop at its gate pending human disposition.
+Requirement links use the approved IDs in URS.md, SysRS.md and SRS.md and the mappings in TRACEABILITY_MATRIX.md v1.4. Safety/data policy follows DECISIONS.md v1.4. Test IDs in the RTM remain Not Run until executed. Stop at a phase gate if an actual ambiguity or mismatch is found; do not invent IDs or policy.
 
 ## 2. Scope and constraints
 
@@ -41,8 +24,8 @@ Requirement links below therefore quote exact IDs available in the proposed data
 - React + TypeScript + Vite frontend, using the approved stack in `TECH_STACK.md`: Tailwind CSS, Lucide, Recharts, TanStack Query, Zod, in-memory forecast state, LocalStorage for preferences only, Workbox app-shell-only service worker, Vitest/React Testing Library, Playwright, ESLint/Prettier, npm and Node.js LTS.
 - Open-Meteo forecast and geocoding through a provider adapter; browser-origin CORS must be verified before depending on live calls.
 - Deterministic, conservative weather assessment and candidate periods with visible limitations.
-- Exact requested rolling 72-hour coverage, stored/compared in UTC, displayed in the selected location's IANA timezone with DST correctness. The precise endpoint/buffer semantics must be approved and evidenced; 72 hourly samples spanning 71 elapsed hours do not establish an exact rolling 72 hours.
-- Stale means retrieval age strictly greater than 120 minutes. Stale data cannot generate recommended windows. Show retrieval time and age. Ageing is >30 and <=120 minutes and its assessment effect remains unresolved; do not treat it as Recent without approval.
+- 73 inclusive hourly samples from floorHour(now) through floorHour(now)+72 h, spanning 72 elapsed hours, stored/compared in UTC and displayed in the selected location's IANA timezone (D-012).
+- Recent is <=30 minutes; Ageing is >30 and <=120 minutes and imposes at least Caution; Stale is >120 minutes, prevents windows and is Insufficient unless a known Unfavourable finding applies (D-004, F-001, AD-005 pending owner review).
 - Unknown altitude-specific gusts impose at least Caution. Never extrapolate gusts by altitude or describe a period as safe/approved. Caution windows require pilot review.
 - Optional daylight filter enabled by default; disabling it affects candidate-period selection only, not weather classification or legal status.
 - No legal authorization or guarantee of safety; pilot judgment, aircraft instructions, current conditions, site hazards, and applicable rules remain the pilot's responsibility.
@@ -57,28 +40,28 @@ No backend, public hosting/deployment, public ports, radar, GNSS tracking, batte
 
 | Source | Exact identity and status found | Plan use / limitation |
 |---|---|---|
-| URS | Not available; ID/version/status unknown | No mappings can be made. Obtain approved original. |
-| SysRS | Not available; ID/version/status unknown | No mappings can be made. Obtain approved original. |
-| SRS | Not available; ID/version/status unknown | No exact software requirement, priority, criticality, or acceptance IDs can be mapped. Obtain approved original. |
+| URS | FW-URS-001 v1.0, Approved 2026-12-05 | Requirements and links are recorded in TRACEABILITY_MATRIX.md v1.4. |
+| SysRS | FW-SYSRS-001 v1.0, Approved 2026-12-05 | Requirements and links are recorded in TRACEABILITY_MATRIX.md v1.4. |
+| SRS | FW-SRS-001 v1.0, Approved 2026-12-05 | Requirement, priority and acceptance IDs are mapped in TRACEABILITY_MATRIX.md v1.4. |
 | `TECH_STACK.md` | v1.0, Approved, 2026-12-04 | Authoritative technology choices and deployment direction; not proof of integration. |
-| `ARCHITECTURE.md` | v1.0, Proposed for review | Candidate boundaries/modules and gates G1–G8 only, pending approval. |
-| `DATA_SOURCES.md` | DSF-DSS-001 v1.0, Proposed for sign-off | Exact DS-AC-001–009 references are provisional. |
-| `SAFETY_RULES.md` | DSF-SAR-001 v1.0, Proposed for sign-off | Exact SR-* references are provisional; resolve listed issues before affected behavior. |
-| `TEST_STRATEGY.md` | DSF-TS-001 v1.0, Proposed for review | Gates G1–G10 and verification methods are proposed. |
-| `TRACEABILITY_MATRIX.md` | DSF-RTM-001 v1.0, Proposed for review | Exact proposed DSF-TC-* IDs can be referenced; all are Not Run. |
-| TD-001 | Raw report/attachment unavailable; secondary summary only | Summary says 11 PASS / 1 PARTIAL; browser CORS remains unverified. Not implementation evidence. |
+| `ARCHITECTURE.md` | v1.1, Proposed for review | Candidate boundaries/modules and gates G1–G8 only, pending approval. |
+| `DATA_SOURCES.md` | DSF-DSS-001 v1.1, Proposed for sign-off | Exact DS-AC-001–009 references are provisional. |
+| `SAFETY_RULES.md` | DSF-SAR-001 v1.1, Proposed for sign-off | Exact SR-* references are provisional; resolve listed issues before affected behavior. |
+| `TEST_STRATEGY.md` | DSF-TS-001 v1.1, Proposed for review | Gates G1–G10 and verification methods are proposed. |
+| `TRACEABILITY_MATRIX.md` | DSF-RTM-001 v1.4, Proposed for review | Exact proposed DSF-TC-* IDs can be referenced; all are Not Run. |
+| TD-001 | Historical summary only; underlying evidence unverified | Summary says 11 PASS / 1 PARTIAL; browser CORS remains unverified. Not implementation evidence. |
 
-When originals arrive, preserve their exact IDs and wording; reconcile these provisional links and update DSF-RTM-001 before implementation approval. Do not assign new URS/SysRS/SRS IDs in this plan.
+Preserve approved IDs and wording; update DSF-RTM-001 bidirectionally with every approved requirement/test/evidence change. Do not assign new URS/SysRS/SRS IDs in this plan.
 
 ## 4. Phase overview
 
 | Phase | Name | Estimate | Dependencies |
 |---|---|---:|---|
 | 00 | Foundation | 1–2 h | Human approval of this plan and required source/gap disposition |
-| 01 | Weather data integration | 3–5 h | 00; approved data contract and browser CORS feasibility |
+| 01 | Weather data integration | 3–5 h | 00 sign-off; browser CORS check is first Phase 01 task; failure stops Phase 01 |
 | 02 | Domain and assessment | 3–5 h | 01; approved safety-policy decisions and exact requirements |
 | 03 | Frontend dashboard | 4–7 h | 01 and 02; reviewed interaction and limitation copy |
-| 04 | Persistence and offline | 2–4 h | 03; explicit storage/freshness/offline policy decision |
+| 04 | Preferences and app-shell offline behavior | 2–4 h | 03; D-011 |
 | 05 | System verification | 2–4 h | 00–04; requirement/test mapping and supported platform definition |
 | 06 | Private deployment | 1–2 h | 05; release gates passed and private host/Tailscale access available |
 | 07 | Real-world validation | 1–2 weeks elapsed | 06; owner/operator availability and review plan |
@@ -93,23 +76,23 @@ Every phase is executed separately. Before starting, the human owner reviews its
 
 **Scope.** Establish the approved project baseline, capture source-document versions, resolve readiness blockers, and prepare only the project documentation/tooling foundation. No product behavior.
 
-**Dependencies.** Plan approved; access to approved URS/SysRS/SRS or explicit human disposition that implementation remains blocked until supplied; architecture/data/safety/test/RTM proposals reviewed or expressly accepted as provisional implementation inputs.
+**Dependencies.** Plan approved; approved URS/SysRS/SRS v1.0 and DECISIONS v1.4 are the baseline; proposed architecture/data/safety/test/RTM documents reviewed for consistency before implementation.
 
 **Requirement/test references.** Approved URS/SysRS/SRS IDs are available in the controlling Phase 00 baseline. Proposed references: DS-AC-009; DSF-RTM-001 sections 2, 5–6; DSF-TS-001 G1 and G10; ARCHITECTURE G1, G6. No test execution IDs should be invented for this phase.
 
-**Tasks.** Inventory and version the exact approved sources; record missing sources. Reconcile approval status and create a decision/open-issue log. Review critical-variable list, exact rolling 72-hour endpoint/inclusivity/buffer semantics, >30–120 minute ageing effect, WMO thunderstorm mapping, threshold configurability, altitude-gust window wording, and architecture freshness conflict. Confirm the React/TypeScript/Vite frontend-first boundary and excluded scope. Establish documentation locations and evidence/status conventions; no dependency installation unless expressly included in an approved implementation task.
+**Tasks.** Inventory and version approved sources. Reconcile approval status and record decisions. Apply D-002–D-012 for critical variables, inclusive 72-hour coverage, ageing, WMO mapping, threshold configurability, altitude-gust windows, and freshness. Confirm the React/TypeScript/Vite frontend-first boundary and excluded scope. Establish documentation locations and evidence/status conventions; no dependency installation unless expressly included in an approved implementation task.
 
 **Deliverables.** Source register; resolved-or-blocked decision log; phase baseline and status entry; agreed requirement-to-test update procedure; approved documentation skeleton.
 
-**Entry gate.** Plan approval; owner names the controlling approved source set and confirms missing-source disposition. If approved requirements are still absent and no explicit provisional-input disposition is given, stop before implementation.
+**Entry gate.** Plan approval and owner sign-off of the Phase 00 documentation package. Phase 01 remains separately authorized only after Phase 00 sign-off.
 
-**Exit gate.** All source versions and statuses recorded; mandatory scope and criticality traceable or formally blocked; safety/data questions resolved or explicitly deferred with owner, rationale, and affected-feature prohibition; next phase authorized.
+**Exit gate.** Source versions/statuses and mandatory traceability are recorded; review findings are dispositioned; separate Phase 01 authorization is recorded after Phase 00 sign-off.
 
 **Regression checks.** Confirm no source IDs were altered, no provisional decision was marked approved, and all pre-existing project documents remain unchanged unless an approved document-control task says otherwise.
 
 **Rollback/stop criteria.** Stop if source authority is unclear, the repository contains conflicting approved requirements, or scope expands. Revert only Phase 00 changes if they alter source content without approval; retain a record of the discrepancy.
 
-**Human sign-off.** Owner approves the source baseline, outstanding issue dispositions, and Phase 01 authorization.
+**Human sign-off.** Owner approves the Phase 00 documentation package and records separate Phase 01 authorization.
 
 **Status update.** Record Phase 00 Not Started / In Progress / Blocked / Complete; source revisions; decisions; evidence links; unresolved blockers; approver/date; next-phase authorization.
 
@@ -117,11 +100,11 @@ Every phase is executed separately. Before starting, the human owner reviews its
 
 **Scope.** Implement and verify the Open-Meteo forecast/geocoding adapter and normalized validated weather records, including browser-origin access, provenance, units, timestamps, requested rolling horizon, and explicit error/partial-data states.
 
-**Dependencies.** Phase 00 complete; DSF-DSS contract and SRS critical variables approved; exact 72-hour semantics approved; actual browser CORS tested successfully from intended local app origin. If CORS fails, stop for a separately approved architecture decision; do not add a proxy/backend by assumption.
+**Dependencies.** Phase 00 signed off; approved data contract and critical variables available. The browser CORS check is performed as the first Phase 01 task; failure stops Phase 01 for a separately approved architecture decision. Do not add a proxy/backend by assumption.
 
-**Requirement/test references.** No approved requirement IDs available. Proposed source IDs: DS-AC-001–005, DS-AC-009; DSF-TC-DATA-001–004, DSF-TC-LOC-001, DSF-TC-READINESS-001; TEST_STRATEGY G5/G9; ARCHITECTURE G1–G4. IDs remain proposed pending source reconciliation.
+**Requirement/test references.** Approved requirement IDs are available in URS.md, SysRS.md and SRS.md; see TRACEABILITY_MATRIX.md v1.4. Relevant proposed references: DS-AC-001–005/009; DSF-TC-DATA-001–004, DSF-TC-LOC-001 and DSF-TC-READINESS-001; TEST_STRATEGY G5/G9; ARCHITECTURE G1–G4.
 
-**Tasks.** Define request/response contract and critical variables from approved sources; perform real browser `fetch` CORS check and record origin/browser/date/request/result; implement Zod boundary validation and provider adapter; normalize wind to m/s and preserve provider, retrieval instant, location, timezone, units, and coverage; join hourly arrays only on exact validated timestamps; distinguish absent/null/unsupported/malformed from measured zero; reject or mark duplicate, unordered, missing, or out-of-coverage timestamps; implement typed geocoding, ambiguity, API/network/timeout/CORS failures; verify actual exact rolling 72-hour coverage and UTC/local-zone conversion including DST.
+**Tasks.** First perform real browser `fetch` CORS check and record origin/browser/date/request/result; if it fails, stop Phase 01. Then define request/response contract and critical variables from approved sources; implement Zod boundary validation and provider adapter; normalize wind to m/s and preserve provider, retrieval instant, location, timezone, units, and coverage; join hourly arrays only on exact validated timestamps; distinguish absent/null/unsupported/malformed from measured zero; reject or mark duplicate, unordered, missing, or out-of-coverage timestamps; implement typed geocoding, ambiguity, API/network/timeout/CORS failures; verify actual exact rolling 72-hour coverage and UTC/local-zone conversion including DST.
 
 **Deliverables.** Adapter and normalized data contracts; fixture set; browser CORS evidence; request/response evidence; error-state inventory; updated RTM with exact approved requirement and test IDs.
 
@@ -141,17 +124,17 @@ Every phase is executed separately. Before starting, the human owner reviews its
 
 **Scope.** Implement pure deterministic domain models and conservative per-slot assessment/window selection from validated data, with exact units/boundaries, missing-data behavior, stale policy, altitude caution, daylight filtering, and non-authorization wording.
 
-**Dependencies.** Phase 01 complete; approved safety rules, threshold configuration bounds, WMO mapping and critical-variable definition; ageing decision; approved interpretation of how Caution candidate windows are presented.
+**Dependencies.** Phase 01 complete; proposed safety rules reviewed; D-004, D-006, D-007, D-008 and D-003 control ageing, criticality, WMO mapping, thresholds and Pilot-review windows.
 
 **Requirement/test references.** Approved URS/SysRS/SRS IDs are available in the controlling Phase 00 baseline. See `TRACEABILITY_MATRIX.md`; proposed references: SR-WIND-001/002, SR-GUST-001/002, SR-RAIN-001–004, SR-TEMP-001/002, SR-VIS-001/002, SR-STORM-001/002, SR-ALT-001–006, SR-DATA-001–006, SR-PRIORITY-001/002, SR-WIN-001–003, SR-DAY-001–005, SR-PROFILE-001–004, SR-STALE-001, SR-UNIT-001, SR-AC-001–009; DS-AC-002/003/006/007; DSF-TC-SAFETY-* and DSF-TC-WINDOW-001 / DSF-TC-DAY-001. All provisional.
 
-**Tasks.** Implement side-effect-free rules independent of React/browser/network; use canonical units and exact boundary operators; implement precedence retaining known adverse findings alongside missing critical data; enforce unknown altitude gust as at least Caution without extrapolation; stale >120 min cannot create a recommended window; Ageing behavior only as signed; avoid expired/gapped/out-of-coverage periods and explain range/limits; optional daylight filtering defaults on and only filters candidate periods; validate profile provenance and bounds; ensure outputs never say “safe,” “approved,” or legally authorized.
+**Tasks.** Implement side-effect-free rules independent of React/browser/network; use canonical units and exact boundary operators; implement precedence retaining known adverse findings alongside missing critical data; enforce unknown altitude gust as at least Caution without extrapolation; stale >120 min cannot create a recommended window; Ageing behavior per D-004; avoid expired/gapped/out-of-coverage periods and explain range/limits; optional daylight filtering defaults on and only filters candidate periods; validate profile provenance and bounds; ensure outputs never say “safe,” “approved,” or legally authorized.
 
-**Deliverables.** Domain types/rule functions; deterministic boundary and time fixtures; rule-to-requirement/test evidence; documented unresolved decisions, if any.
+**Deliverables.** Domain types/rule functions; deterministic boundary and time fixtures; rule-to-requirement/test evidence; documented defects or ambiguities, if any.
 
-**Entry gate.** Phase 01 sign-off; all assessment-critical policy decisions approved. Any unresolved thunderstorm mapping or criticality blocks the affected feature and any release claim of complete storm assessment.
+**Entry gate.** Phase 01 sign-off; all assessment-critical policy decisions approved. Apply the approved WMO mapping and critical-variable definition from D-006/D-007.
 
-**Exit gate.** Every approved applicable rule has passing linked tests, including exact threshold boundaries, units, UTC/DST, stale boundary, missing/invalid data, altitude caution and windows; open policy decisions are resolved or affected behavior is disabled and formally accepted.
+**Exit gate.** Every approved applicable rule has passing linked tests, including exact threshold boundaries, units, UTC/DST, stale boundary, missing/invalid data, altitude caution and windows; any newly discovered ambiguity is reported for disposition before affected behavior continues.
 
 **Regression checks.** Run all Phase 01 checks plus all domain boundary/precedence/window/daylight/profile cases; verify deterministic results and that presentation rounding cannot change classification.
 
@@ -193,17 +176,17 @@ Every phase is executed separately. Before starting, the human owner reviews its
 
 **Requirement/test references.** Approved URS/SysRS/SRS IDs are available in the controlling Phase 00 baseline. See `TRACEABILITY_MATRIX.md`; proposed references: DS-AC-007/008; SR-DATA-004/005; SR-AC-005; DSF-TC-FRESH-001, DSF-TC-CACHE-001; TEST_STRATEGY G6; ARCHITECTURE G6. Proposed only.
 
-**Tasks.** Keep TanStack Query as in-memory request state; avoid duplicate sources of truth. If persistence approved, store only validated normalized records with provider, retrieval time, coverage, timezone, schema version and validation status; never replace last valid record with invalid incoming data. Keep LocalStorage to non-sensitive preferences. Define shell cache and any runtime weather caching separately. Show source, age, offline/stale status; ensure shell availability is not described as live forecast availability. Exercise no-cache, usable-cache, provider failure, storage failure, and recovery paths.
+**Tasks.** Keep TanStack Query as in-memory request state; avoid duplicate sources of truth. Do not persist weather responses or cache them at runtime. Store preferences only in LocalStorage. The service worker precaches the versioned app shell only. Show source, retrieval time and age for in-session last-valid forecast; an offline reload states that no forecast is available. Exercise shell-only offline and refresh-failure paths (D-011).
 
-**Deliverables.** Approved persistence/offline decision; repository/schema and retention policy if enabled; service-worker/cache policy; offline evidence and updated RTM.
+**Deliverables.** LocalStorage preference handling; app-shell-only precache; offline and refresh-failure evidence; updated RTM.
 
-**Entry gate.** Signed data retention and freshness policy; no credentials or unnecessary precise location stored; service-worker and runtime caching behavior approved.
+**Entry gate.** Phase 03 complete; D-011 controls retention and offline scope; no credentials or unnecessary precise location stored.
 
-**Exit gate.** Each approved offline scenario verified; invalid data cannot replace valid cache; age/source are visible; stale >120 minutes cannot generate recommended windows; data and shell availability remain distinct.
+**Exit gate.** App-shell-only offline behavior and preference handling are verified; in-session last-valid forecast shows source/age on refresh failure; offline reload reports forecast unavailable.
 
-**Regression checks.** Re-run data/domain/UI suites plus repository schema, quota/write failure, offline transitions and recovery tests. Verify persisted records survive schema/version migration only as approved.
+**Regression checks.** Re-run applicable data/domain/UI suites plus app-shell offline transitions, refresh-failure retention, and recovery checks.
 
-**Rollback/stop criteria.** Stop if cache age/provenance cannot be established, the service worker presents old data as current, storage contains prohibited information, or offline scope lacks policy. Disable runtime caching and retain shell-only or no-offline behavior only if that disposition is approved.
+**Rollback/stop criteria.** Stop if the service worker presents the shell as live forecast, storage contains prohibited information, or offline behavior violates D-011. Retain app-shell-only caching and in-session memory behavior.
 
 **Human sign-off.** Owner reviews retention, offline behavior, privacy, and stale-data presentation; authorizes Phase 05.
 
@@ -215,7 +198,7 @@ Every phase is executed separately. Before starting, the human owner reviews its
 
 **Dependencies.** Phases 00–04 complete; approved URS/SysRS/SRS available and mapped; supported device/browser matrix agreed; all release blockers dispositioned by accountable owner.
 
-**Requirement/test references.** Exact requirement IDs unavailable until original sources are supplied. Proposed test plan references: DSF-TS-001 G1–G10; DSF-RTM-001 DSF-TC-*; ARCHITECTURE G1–G6. All proposed until approved. Include all exact approved mandatory/critical cases once imported.
+**Requirement/test references.** Approved requirement IDs are in the baseline SRS; see TRACEABILITY_MATRIX.md v1.4. Proposed test plan references: DSF-TS-001 G1–G10; DSF-RTM-001 DSF-TC-*; ARCHITECTURE G1–G6. All proposed until approved. Include all exact approved mandatory/critical cases once imported.
 
 **Tasks.** Map each approved mandatory requirement individually to one or more exact test IDs and check both directions; classify MUST/SHOULD/FUTURE from source; run typecheck, lint/format, production build, unit/component/integration/E2E and full applicable regression suite; conduct real browser CORS, actual offline/platform checks, UTC/DST, stale and exact-window tests; capture environment and artifact identity; triage defects by severity; review privacy, attribution, no-authorization language, and excluded scope; produce release record and known limitations.
 
@@ -289,7 +272,7 @@ Every phase is executed separately. Before starting, the human owner reviews its
 4. No scope changes. If a mismatch, dependency, or proposed new module appears, report it as a blocker/change request with impact; do not implement it until approved.
 5. For every change, run the linked tests and required regression checks; retain test commands, date/time UTC, source and build identity, environment/browser/device, result, evidence, and defect links. Do not mark unexecuted tests Pass. Report blockers plainly.
 6. Update the phase status, RTM, decision/defect logs, and overall project status after each phase. Separate implementation status, verification status, and approval status.
-7. Stop for human review at every phase exit, every unresolved safety/data decision, and the final private release gate. Only continue on explicit sign-off.
+7. For Phases 01–02, use an independent reviewer from a different vendor than the implementer; record reviewer identity and findings. Stop for human review at each phase exit and final private release gate; continue only on recorded sign-off.
 
 ## 7. Repository documentation structure
 
@@ -333,42 +316,24 @@ A private MVP release may proceed only when each applicable item is evidenced an
 
 Public hosting, public ports, backend, and deferred capabilities are explicitly outside this checklist and need separate approved planning and release review.
 
-## 9. Unresolved source gaps and conflicts before sign-off
+## 9. Remaining evidence and approval gates
 
-1. **Missing approved URS, SysRS, and SRS:** exact IDs, priorities, criticality, acceptance tests, and requirement-to-plan mappings cannot be verified. Provide originals before implementation sign-off.
-2. **Missing original TD-001:** only secondary summaries exist; exact test case IDs, raw requests, captures, and evidence cannot be cited. The browser CORS item remains partial/not verified; actual browser fetch is still required.
-3. **Proposed-source status:** architecture, data, safety, test strategy, and RTM are not all approved. Decide which are approved inputs and resolve their open issues before affected work.
-4. **Exact rolling 72-hour contract:** inclusivity, provider buffer, and sample/window semantics unresolved; 72 samples span 71 elapsed hours.
-5. **Ageing behavior:** >30 to <=120 minutes display label is specified in proposals, but impact on classification is unresolved. Stale >120 minutes cannot create a recommended window.
-6. **Freshness conflict:** proposed 120-minute stale rule conflicts with `ARCHITECTURE.md` saying freshness/stale limits are unset; reconcile in controlled documents.
-7. **Thunderstorm mapping:** exact WMO code mapping and unmapped-code criticality unresolved.
-8. **Threshold/profile configuration:** permitted editable fields and bounds, and conflict between configurability and non-relaxable defaults, unresolved.
-9. **Altitude gust candidate windows:** policy mandates minimum Caution when selected-altitude gust is unknown; product wording/window display must preserve that and cannot claim safe/approved.
-10. **Critical variables and field semantics:** approved SRS must define criticality, including visibility and precipitation interpretation; full provider variable/unit/null checks remain incomplete.
-11. **Persistence/offline policy:** IndexedDB use, freshness, retention, cache invalidation, and service-worker runtime behavior are deferred in the approved stack and proposed architecture; human decision needed before enabling.
-12. **Private deployment prerequisites:** local host/Tailscale availability and operational ownership must be confirmed. No public-host target is approved.
+1. Owner review of proposed supporting documents and Phase 00 sign-off remain required before Phase 01 authorization.
+2. Perform browser CORS check as the first Phase 01 task; failure stops Phase 01.
+3. Validate provider field support/nullability, terms and attribution as phase evidence.
+4. Apply decisions D-002–D-015 and F-001–F-008 from the controlling records.
+5. Original TD-001 report is not included; secondary summaries remain unverified.
+6. Confirm private deployment prerequisites and operational ownership before Phase 06.
 
-Until these gaps are resolved or explicitly dispositioned with an owner and rationale, this document remains **Proposed for approval**, and affected implementation phases remain blocked at their stated entry gates.
+This document remains Proposed for approval; phase entry gates and the separate Phase 01 authorization requirement remain in force.
 
 ## 10. References
 
 - `TECH_STACK.md` — v1.0, Approved.
-- `ARCHITECTURE.md` — v1.0, Proposed for review.
-- `DATA_SOURCES.md` — DSF-DSS-001 v1.0, Proposed for sign-off.
-- `SAFETY_RULES.md` — DSF-SAR-001 v1.0, Proposed for sign-off.
-- `TEST_STRATEGY.md` — DSF-TS-001 v1.0, Proposed for review.
-- `TRACEABILITY_MATRIX.md` — DSF-RTM-001 v1.0, Proposed for review.
-- Approved URS, SysRS, SRS — unavailable in the inspected repository.
-- Original TD-001 / `TECHNICAL_VALIDATION.md` — unavailable; summary only in available documents.
-
-
-## Reconciled deployment gate interpretation (F-008)
-
-This amendment supersedes any circular Phase 05/06 dependency in the earlier phase cards. Phase 05 completes system verification and authorizes deployment of the verified release candidate to the private Ubuntu Server. Phase 06 deploys and verifies that exact artifact, HTTPS, tailnet-only access, rollback and absence of public ports; Phase 06 does not require Phase 05 to verify a deployment that has not yet occurred. Phase 07 records the owner's personal validation and acceptance. These stages remain future work and are not authorized by this documentation package.
-
-All agent work follows root `AGENTS.md`; vendor-specific files only point to that protocol.
-
-
-## Cross-vendor verification rule
-
-For Phases 01–02, the implementing agent must not be the sole reviewer: a different agent/vendor performs an independent review of the provider/data contract and domain safety rules, respectively. Record reviewer, harness/vendor/model, scope and findings in project evidence/status. If no independent reviewer is available, mark the review blocked and do not claim the phase gate passed.
+- `ARCHITECTURE.md` — v1.1, Proposed for review.
+- `DATA_SOURCES.md` — DSF-DSS-001 v1.1, Proposed for sign-off.
+- `SAFETY_RULES.md` — DSF-SAR-001 v1.1, Proposed for sign-off.
+- `TEST_STRATEGY.md` — DSF-TS-001 v1.1, Proposed for review.
+- `TRACEABILITY_MATRIX.md` — DSF-RTM-001 v1.4, Proposed for review.
+- Approved requirements: URS FW-URS-001 v1.0, SysRS FW-SYSRS-001 v1.0, SRS FW-SRS-001 v1.0.
+- TD-001 summary — underlying evidence is unverified.

@@ -30,14 +30,14 @@ Agus delegated automatic mode for the MVP (Phases 00–03). Phase exit sign-off 
 | URS.md (FW-URS-001) | 1.0 | Approved 2026-12-05 |
 | SysRS.md (FW-SYSRS-001) | 1.0 | Approved 2026-12-05 |
 | SRS.md (FW-SRS-001) | 1.0 | Approved 2026-12-05 |
-| DECISIONS.md (DSF-DEC-001) | 1.3 | Approved 2026-12-05 |
+| DECISIONS.md (DSF-DEC-001) | 1.4 | Approved 2026-12-05 |
 | TECH_STACK.md | 1.0 | Approved |
-| TRACEABILITY_MATRIX.md (DSF-RTM-001) | 1.3 | Proposed |
-| SAFETY_RULES.md (DSF-SAR-001) | 1.0 | Proposed; amendment P00-01 pending |
-| DATA_SOURCES.md (DSF-DSS-001) | 1.0 | Proposed; amendment P00-02 pending |
-| ARCHITECTURE.md | 1.0 | Proposed; amendment P00-03 pending |
-| TEST_STRATEGY.md (DSF-TS-001) | 1.0 | Proposed; amendment P00-04 pending |
-| IMPLEMENTATION_PLAN.md (DSF-IP-001) | 1.0 | Proposed; amendment P00-06 pending |
+| TRACEABILITY_MATRIX.md (DSF-RTM-001) | 1.4 | Proposed |
+| SAFETY_RULES.md (DSF-SAR-001) | 1.1 | Proposed |
+| DATA_SOURCES.md (DSF-DSS-001) | 1.1 | Proposed |
+| ARCHITECTURE.md | 1.1 | Proposed |
+| TEST_STRATEGY.md (DSF-TS-001) | 1.1 | Proposed |
+| IMPLEMENTATION_PLAN.md (DSF-IP-001) | 1.1 | Proposed |
 | AGENTS.md / CLAUDE.md / GEMINI.md | — | Agent instructions |
 
 ## Phase 00 tasks (agents)
@@ -46,13 +46,13 @@ Each amendment bumps the document to v1.1, keeps status "Proposed", lists the ch
 
 | ID | Task | Source | Status |
 |---|---|---|---|
-| P00-01 | Amend `SAFETY_RULES.md`: apply D-002 to D-009 and D-012 (heights, window types, Ageing → Caution, stale → Insufficient, precipitation/water resistance, critical variables, WMO mapping, stricter-of limits, 2-slot minimum). Add the SRS parent ID to each SR rule. Close open issues 1–7 and 10 by reference to DECISIONS. | DECISIONS D-002–D-009, D-012 | Draft complete in proposed package; owner review pending |
-| P00-02 | Amend `DATA_SOURCES.md`: supported heights (D-002); freshness (D-004); critical/optional fields (D-006); add Open-Meteo `current` block mapping for SRS-WEA-001; profile fields incl. `waterResistance` and manufacturer source (D-005, D-010); no forecast persistence (D-011); §3 coverage contract per D-012 (73 slots, endpoints inclusive). | D-002, D-004–D-006, D-010–D-012; SRS-WEA-001 | Draft complete in proposed package; owner review pending |
-| P00-03 | Amend `ARCHITECTURE.md`: freshness limits now set (D-004); §6 window semantics per D-012; §7 cache/offline per D-011; §13 "future documents" now exist. | D-004, D-011, D-012 | Draft complete in proposed package; owner review pending |
-| P00-04 | Amend `TEST_STRATEGY.md`: point G1/G3 to RTM v1.1 and the critical-test definition; add the cross-vendor verification rule (AGENTS.md §5); add UI-004 colour-independence and NF-008 performance checks; remove "source SRS unavailable" text. | RTM v1.1, AGENTS.md | Draft complete in proposed package; owner review pending |
-| P00-05 | In `DATA_SOURCES.md` §4, state the wind direction convention: direction the wind blows **from**, degrees true, 0–360 (SRS-WND-006). | SRS-WND-006 | Draft complete in proposed package; owner review pending |
-| P00-06 | Amend `IMPLEMENTATION_PLAN.md`: rename §6 "Codex execution protocol" to "Agent execution protocol" and point it to `AGENTS.md`; replace "Codex" elsewhere; reduce Phase 04 scope to shell precache + preferences (D-011); add cross-vendor verification to Phases 01–02; remove "URS/SysRS/SRS unavailable" text. | AGENTS.md, D-011 | Draft complete in proposed package; owner review pending |
-| P00-07 | Draft user-facing wording for: forecast limitations (SRS-FCT-006), hourly ≠ continuous (SRS-WIN-006), guidance-only + airspace not verified (SRS-ASM-008/009), pilot-review window label (D-003), 180 m label (D-002). Put it in `SAFETY_RULES.md` as an appendix marked "Proposed copy — owner approval required". | SRS, D-002, D-003 | Draft complete in proposed package; owner review pending |
+| P00-01 | Amend `SAFETY_RULES.md`: apply D-002 to D-009 and D-012 (heights, window types, Ageing → Caution, stale → Insufficient, precipitation/water resistance, critical variables, WMO mapping, stricter-of limits, 2-slot minimum). Add the SRS parent ID to each SR rule. Close open issues 1–7 and 10 by reference to DECISIONS. | DECISIONS D-002–D-009, D-012 | review-1 fixes applied in place; Proposed v1.1 pending owner review |
+| P00-02 | Amend `DATA_SOURCES.md`: supported heights (D-002); freshness (D-004); critical/optional fields (D-006); add Open-Meteo `current` block mapping for SRS-WEA-001; profile fields incl. `waterResistance` and manufacturer source (D-005, D-010); no forecast persistence (D-011); §3 coverage contract per D-012 (73 slots, endpoints inclusive). | D-002, D-004–D-006, D-010–D-012; SRS-WEA-001 | review-1 fixes applied in place; Proposed v1.1 pending owner review |
+| P00-03 | Amend `ARCHITECTURE.md`: freshness limits now set (D-004); §6 window semantics per D-012; §7 cache/offline per D-011; §13 "future documents" now exist. | D-004, D-011, D-012 | review-1 fixes applied in place; Proposed v1.1 pending owner review |
+| P00-04 | Amend `TEST_STRATEGY.md`: point G1/G3 to RTM v1.4 and the critical-test definition; add the cross-vendor verification rule (AGENTS.md §5); add UI-004 colour-independence and NF-008 performance checks; remove "source SRS unavailable" text. | RTM v1.4, AGENTS.md | review-1 fixes applied in place; Proposed v1.1 pending owner review |
+| P00-05 | In `DATA_SOURCES.md` §4, state the wind direction convention: direction the wind blows **from**, degrees true, 0–360 (SRS-WND-006). | SRS-WND-006 | review-1 fixes applied in place; Proposed v1.1 pending owner review |
+| P00-06 | Amend `IMPLEMENTATION_PLAN.md`: rename §6 "Codex execution protocol" to "Agent execution protocol" and point it to `AGENTS.md`; replace "Codex" elsewhere; reduce Phase 04 scope to shell precache + preferences (D-011); add cross-vendor verification to Phases 01–02; remove "URS/SysRS/SRS unavailable" text. | AGENTS.md, D-011 | review-1 fixes applied in place; Proposed v1.1 pending owner review |
+| P00-07 | Draft user-facing wording for: forecast limitations (SRS-FCT-006), hourly ≠ continuous (SRS-WIN-006), guidance-only + airspace not verified (SRS-ASM-008/009), pilot-review window label (D-003), 180 m label (D-002). Put it in `SAFETY_RULES.md` as an appendix marked "Proposed copy — owner approval required". | SRS, D-002, D-003 | review-1 fixes applied in place; Proposed v1.1 pending owner review |
 | P00-08 | Pin Node.js LTS version (`.nvmrc` + `package.json` `engines`) and record it here. Scaffold nothing else. | TECH_STACK | Done 2026-12-05: Node 26 (`.nvmrc` `26`, `engines.node` `>=26 <27`; dev host v26.13.1). See AGENT_DECISIONS AD-001 |
 
 ## Owner actions (Agus)
@@ -71,7 +71,7 @@ Each amendment bumps the document to v1.1, keeps status "Proposed", lists the ch
 ## Blockers
 
 - ~~P00-08 Node pin~~ resolved 2026-12-05 (AD-001).
-- `TECHNICAL_VALIDATION.md` / original TD-001 report was not supplied; historical case IDs and raw evidence cannot be verified. Existing secondary summaries are retained as summaries only.
+- TD-001 remains secondary summary evidence only; historical case IDs and raw evidence are unverified.
 - F-001–F-008 are approved interpretations; proposed supporting-document revisions await owner review. O-005/Phase 01 gate remains open.
 
 _No other blocker recorded._ Format: date · agent (harness/vendor/model) · task · question · affected IDs · options seen · what is needed.
@@ -87,3 +87,4 @@ _No other blocker recorded._ Format: date · agent (harness/vendor/model) · tas
 
 | 2026-12-05 | OpenAI / Codex | 00 documentation reconciliation | Drafted proposed v1.1 amendments to six dependent documents; recorded approved F-001–F-008 in DECISIONS v1.4; updated status, RTM and changelog; no implementation | Owner review of proposed package; complete P00-08 separately; then owner sign-off before Phase 01 | Original TD-001 source absent; proposed docs not approved |
 | 2026-12-05 | Hermes / Anthropic / Claude Opus 5.5 | 00 setup | git repo initialised (baseline commit as received); URS.MD archived (AD-002); P00-08 Node 26 pin (AD-001); delegation recorded; AGENT_DECISIONS.md created | Different-vendor review of P00-01…P00-07, then Phase 00 close | O-005 handled under delegation (AD-004) |
+| 2026-12-05 | OpenAI / Codex | 00 review-1 documentation fixes | Applied blocking 1–7, should-fix 1–7 and nits 3–6 in place; no software tests run; DECISIONS v1.4 and RTM v1.4 referenced; commit records changes | Owner review/Phase 00 close; Phase 01 separately authorized after Phase 00 sign-off | Original TD-001 report remains unverified; O-005/Phase 00 sign-off remains pending |
