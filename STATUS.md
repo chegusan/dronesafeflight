@@ -1,0 +1,83 @@
+# DroneSafeFlight — Project Status
+
+**Last updated:** 2026-12-05 (Europe/Dublin)  
+**Current phase:** 00 — Foundation  
+**Phase 00 authorization:** Documentation reconciliation only. No product code, dependency installation, deployment, or Phase 01 authorization.
+
+This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
+
+## Phase board
+
+| Phase | Name | Status | Authorized by / date | Exit sign-off |
+|---|---|---|---|---|
+| 00 | Foundation | **In progress** | Agus, 2026-12-05 | — |
+| 01 | Weather data integration | Not started | — | — |
+| 02 | Domain and assessment | Not started | — | — |
+| 03 | Frontend dashboard | Not started | — | — |
+| 04 | Persistence and offline (reduced scope, D-011) | Not started | — | — |
+| 05 | System verification | Not started | — | — |
+| 06 | Private deployment | Not started | — | — |
+| 07 | Real-world validation | Not started | — | — |
+
+## Baseline documents
+
+| Document | Version | Status |
+|---|---|---|
+| URS.md (FW-URS-001) | 1.0 | Approved 2026-12-05 |
+| SysRS.md (FW-SYSRS-001) | 1.0 | Approved 2026-12-05 |
+| SRS.md (FW-SRS-001) | 1.0 | Approved 2026-12-05 |
+| DECISIONS.md (DSF-DEC-001) | 1.3 | Approved 2026-12-05 |
+| TECH_STACK.md | 1.0 | Approved |
+| TRACEABILITY_MATRIX.md (DSF-RTM-001) | 1.3 | Proposed |
+| SAFETY_RULES.md (DSF-SAR-001) | 1.0 | Proposed; amendment P00-01 pending |
+| DATA_SOURCES.md (DSF-DSS-001) | 1.0 | Proposed; amendment P00-02 pending |
+| ARCHITECTURE.md | 1.0 | Proposed; amendment P00-03 pending |
+| TEST_STRATEGY.md (DSF-TS-001) | 1.0 | Proposed; amendment P00-04 pending |
+| IMPLEMENTATION_PLAN.md (DSF-IP-001) | 1.0 | Proposed; amendment P00-06 pending |
+| AGENTS.md / CLAUDE.md / GEMINI.md | — | Agent instructions |
+
+## Phase 00 tasks (agents)
+
+Each amendment bumps the document to v1.1, keeps status "Proposed", lists the changes in a revision note, and changes nothing that `DECISIONS.md` does not cover. Recommended: one vendor drafts, a different vendor reviews.
+
+| ID | Task | Source | Status |
+|---|---|---|---|
+| P00-01 | Amend `SAFETY_RULES.md`: apply D-002 to D-009 and D-012 (heights, window types, Ageing → Caution, stale → Insufficient, precipitation/water resistance, critical variables, WMO mapping, stricter-of limits, 2-slot minimum). Add the SRS parent ID to each SR rule. Close open issues 1–7 and 10 by reference to DECISIONS. | DECISIONS D-002–D-009, D-012 | Draft complete in proposed package; owner review pending |
+| P00-02 | Amend `DATA_SOURCES.md`: supported heights (D-002); freshness (D-004); critical/optional fields (D-006); add Open-Meteo `current` block mapping for SRS-WEA-001; profile fields incl. `waterResistance` and manufacturer source (D-005, D-010); no forecast persistence (D-011); §3 coverage contract per D-012 (73 slots, endpoints inclusive). | D-002, D-004–D-006, D-010–D-012; SRS-WEA-001 | Draft complete in proposed package; owner review pending |
+| P00-03 | Amend `ARCHITECTURE.md`: freshness limits now set (D-004); §6 window semantics per D-012; §7 cache/offline per D-011; §13 "future documents" now exist. | D-004, D-011, D-012 | Draft complete in proposed package; owner review pending |
+| P00-04 | Amend `TEST_STRATEGY.md`: point G1/G3 to RTM v1.1 and the critical-test definition; add the cross-vendor verification rule (AGENTS.md §5); add UI-004 colour-independence and NF-008 performance checks; remove "source SRS unavailable" text. | RTM v1.1, AGENTS.md | Draft complete in proposed package; owner review pending |
+| P00-05 | In `DATA_SOURCES.md` §4, state the wind direction convention: direction the wind blows **from**, degrees true, 0–360 (SRS-WND-006). | SRS-WND-006 | Draft complete in proposed package; owner review pending |
+| P00-06 | Amend `IMPLEMENTATION_PLAN.md`: rename §6 "Codex execution protocol" to "Agent execution protocol" and point it to `AGENTS.md`; replace "Codex" elsewhere; reduce Phase 04 scope to shell precache + preferences (D-011); add cross-vendor verification to Phases 01–02; remove "URS/SysRS/SRS unavailable" text. | AGENTS.md, D-011 | Draft complete in proposed package; owner review pending |
+| P00-07 | Draft user-facing wording for: forecast limitations (SRS-FCT-006), hourly ≠ continuous (SRS-WIN-006), guidance-only + airspace not verified (SRS-ASM-008/009), pilot-review window label (D-003), 180 m label (D-002). Put it in `SAFETY_RULES.md` as an appendix marked "Proposed copy — owner approval required". | SRS, D-002, D-003 | Draft complete in proposed package; owner review pending |
+| P00-08 | Pin Node.js LTS version (`.nvmrc` + `package.json` `engines`) and record it here. Scaffold nothing else. | TECH_STACK | Not started |
+
+## Owner actions (Agus)
+
+| ID | Action | Blocks |
+|---|---|---|
+| O-001 | ✅ Done 2026-12-05 → D-012 | — |
+| O-002 | ✅ Done 2026-12-05 → DJI Mini 5 Pro (D-010) | — |
+| O-003 | ✅ Done 2026-12-05 → D-005b withdrawn | — |
+| O-004 | ✅ Done 2026-12-05 → D-015 (24 critical tests) | — |
+| O-005 | Review P00-01 to P00-07 and approve the proposed documents (agreed 2026-12-05; review pending until agents finish) | Phase 01 entry |
+| O-006 | ✅ Done 2026-12-05 → D-013 | — |
+| O-007 | ✅ Done 2026-12-05 → D-014 (Ubuntu Server home server) | — |
+
+## Blockers
+
+- P00-08 remains incomplete: no exact Node.js LTS pin was supplied or approved. No `.nvmrc`, `package.json`, dependency change, or project scaffolding was created.
+- `TECHNICAL_VALIDATION.md` / original TD-001 report was not supplied; historical case IDs and raw evidence cannot be verified. Existing secondary summaries are retained as summaries only.
+- F-001–F-008 are approved interpretations; proposed supporting-document revisions await owner review. O-005/Phase 01 gate remains open.
+
+_No other blocker recorded._ Format: date · agent (harness/vendor/model) · task · question · affected IDs · options seen · what is needed.
+
+## Handoff log (newest last)
+
+| Date (UTC) | Agent (harness / vendor / model) | Phase / task | Done | Next | Open issues |
+|---|---|---|---|---|---|
+| 2026-12-05 | claude.ai / Anthropic / Claude Opus 5.5 | 00 setup | Approved URS/SysRS/SRS headers to v1.0; created DECISIONS.md, RTM v1.1, AGENTS.md, CLAUDE.md, GEMINI.md, STATUS.md | P00-01 to P00-08 | O-001 to O-007 |
+| 2026-12-05 | claude.ai / Anthropic / Claude Opus 5.5 | 00 setup | DECISIONS v1.1 (D-005b withdrawn, Mini 5 Pro, D-012 72 h), RTM v1.2, STATUS updated | P00-01 to P00-08 | O-004 to O-007 |
+| 2026-12-05 | claude.ai / Anthropic / Claude Opus 5.5 | 00 setup | DECISIONS v1.2 (D-013 platforms, D-014 host) | P00-01 to P00-08 | O-004, O-005 |
+| 2026-12-05 | claude.ai / Anthropic / Claude Opus 5.5 | 00 setup | DECISIONS v1.3 (D-014 corrected to Ubuntu Server, D-015 critical tests); RTM v1.3; AGENTS.md rule 7 (no public exposure) | P00-01 to P00-08 | O-005 |
+
+| 2026-12-05 | OpenAI / Codex | 00 documentation reconciliation | Drafted proposed v1.1 amendments to six dependent documents; recorded approved F-001–F-008 in DECISIONS v1.4; updated status, RTM and changelog; no implementation | Owner review of proposed package; complete P00-08 separately; then owner sign-off before Phase 01 | Original TD-001 source absent; proposed docs not approved |
