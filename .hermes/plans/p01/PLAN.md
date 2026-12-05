@@ -1,6 +1,6 @@
 # Phase 01 plan — Weather data integration (rev 3)
 
-Status: rev 3 after plan review 2 (Codex / OpenAI / GPT-6: REJECT on 3 narrow items — `reviews/p01-plan-review-2.md`). Rev 2 answered review 1 (`reviews/p01-plan-review-1.md`). Confirmation review pending.
+Status: **APPROVED** rev 3 — plan reviews 1–3 by codex / OpenAI (`reviews/p01-plan-review-{1,2,3}.md`). Packets dispatch from tags `p01-a-base`, `p01-b-base`.
 Gate: Phase 00 signed off; Phase 01 authorized (STATUS.md).
 Author: Hermes / Anthropic / Claude Opus 5.5. Implementer: Polly → `codex` (OpenAI). Verifier: Polly → `claude_code` (Anthropic) + Hermes review.
 Sources: IMPLEMENTATION_PLAN.md "Phase 01 — Weather data integration"; DATA_SOURCES.md; DECISIONS D-002, D-004, D-006, D-011, D-012; SRS-WEA-*, SRS-LOC-*, SRS-FCT-005, SRS-DAT-*; RTM DSF-TC-DATA-001…004, DSF-TC-LOC-002, DSF-TC-READINESS-001; AGENT_DECISIONS AD-007…AD-011.
