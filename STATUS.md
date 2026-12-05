@@ -1,8 +1,8 @@
 # DroneSafeFlight — Project Status
 
 **Last updated:** 2026-12-05 (Europe/Dublin)  
-**Current phase:** 00 — Foundation  
-**Phase 00 authorization:** Documentation reconciliation only. No product code, dependency installation, deployment, or Phase 01 authorization.
+**Current phase:** 01 — Weather data integration  
+**Phase 01 authorization:** Authorized 2026-12-05 under owner delegation (AD-004). Scope: `.hermes/plans/p01/PLAN.md` once its cross-vendor plan review passes. Phase 00 closed — see `reviews/p00-docs-review-2.md`.
 
 This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
 
@@ -14,8 +14,8 @@ Agus delegated automatic mode for the MVP (Phases 00–03). Phase exit sign-off 
 
 | Phase | Name | Status | Authorized by / date | Exit sign-off |
 |---|---|---|---|---|
-| 00 | Foundation | **In progress** | Agus, 2026-12-05 | — |
-| 01 | Weather data integration | Not started | — | — |
+| 00 | Foundation | **Complete** | Agus, 2026-12-05 | Hermes/Anthropic under delegation (AD-004), 2026-12-05 — reviews/p00-docs-review-2.md |
+| 01 | Weather data integration | **Authorized** | Hermes under delegation, 2026-12-05 | — |
 | 02 | Domain and assessment | Not started | — | — |
 | 03 | Frontend dashboard | Not started | — | — |
 | 04 | Persistence and offline (reduced scope, D-011) | Not started | — | — |
@@ -63,7 +63,7 @@ Each amendment bumps the document to v1.1, keeps status "Proposed", lists the ch
 | O-002 | ✅ Done 2026-12-05 → DJI Mini 5 Pro (D-010) | — |
 | O-003 | ✅ Done 2026-12-05 → D-005b withdrawn | — |
 | O-004 | ✅ Done 2026-12-05 → D-015 (24 critical tests) | — |
-| O-005 | Review P00-01 to P00-07 and approve the proposed documents (agreed 2026-12-05; review pending until agents finish) | Phase 01 entry |
+| O-005 | ✅ Covered by delegation 2026-12-05 (AD-004): proposed docs v1.1 accepted after cross-vendor review PASS (reviews/p00-docs-review-2.md) | — |
 | O-006 | ✅ Done 2026-12-05 → D-013 | — |
 | O-007 | ✅ Done 2026-12-05 → D-014 (Ubuntu Server home server) | — |
 | O-008 | Confirm label fixes in approved docs: DECISIONS v1.4 has no "Revision 1.4" note; TECH_STACK reads "Version 1.1 — proposed / Status: Approved" (AD-006, review 1) | — (document control only) |
@@ -72,7 +72,7 @@ Each amendment bumps the document to v1.1, keeps status "Proposed", lists the ch
 
 - ~~P00-08 Node pin~~ resolved 2026-12-05 (AD-001).
 - TD-001 remains secondary summary evidence only; historical case IDs and raw evidence are unverified.
-- F-001–F-008 are approved interpretations; proposed supporting-document revisions await owner review. O-005/Phase 01 gate remains open.
+- F-001–F-008 are approved interpretations. Supporting docs v1.1 accepted under delegation (AD-004); AD-005 precedence pending owner review.
 
 _No other blocker recorded._ Format: date · agent (harness/vendor/model) · task · question · affected IDs · options seen · what is needed.
 
@@ -88,3 +88,4 @@ _No other blocker recorded._ Format: date · agent (harness/vendor/model) · tas
 | 2026-12-05 | OpenAI / Codex | 00 documentation reconciliation | Drafted proposed v1.1 amendments to six dependent documents; recorded approved F-001–F-008 in DECISIONS v1.4; updated status, RTM and changelog; no implementation | Owner review of proposed package; complete P00-08 separately; then owner sign-off before Phase 01 | Original TD-001 source absent; proposed docs not approved |
 | 2026-12-05 | Hermes / Anthropic / Claude Opus 5.5 | 00 setup | git repo initialised (baseline commit as received); URS.MD archived (AD-002); P00-08 Node 26 pin (AD-001); delegation recorded; AGENT_DECISIONS.md created | Different-vendor review of P00-01…P00-07, then Phase 00 close | O-005 handled under delegation (AD-004) |
 | 2026-12-05 | OpenAI / Codex | 00 review-1 documentation fixes | Applied blocking 1–7, should-fix 1–7 and nits 3–6 in place; no software tests run; DECISIONS v1.4 and RTM v1.4 referenced; commit records changes | Owner review/Phase 00 close; Phase 01 separately authorized after Phase 00 sign-off | Original TD-001 report remains unverified; O-005/Phase 00 sign-off remains pending |
+| 2026-12-05 | Hermes / Anthropic / Claude Opus 5.5 | 00 close | Review-2 PASS (verifier claude_code/Anthropic/Sonnet 5.5, implementer codex/OpenAI); p00-fix merged; Phase 00 signed off under delegation; Phase 01 authorized | Cross-vendor review of `.hermes/plans/p01/PLAN.md`, then P01-A | O-008; AD-005…AD-010 pending owner review |
