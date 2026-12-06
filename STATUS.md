@@ -1,7 +1,7 @@
 # DroneSafeFlight — Project Status
 
 **Last updated:** 2026-12-06 (Europe/Dublin)
-**Current phase:** 04 — Preferences and app-shell offline behavior  
+**Current phase:** 04 — Complete (next: extra UI phase before Phase 05)  
 **Phase 04 authorization:** Authorized by owner (Agus, 2026-12-06): proceed with Phase 04, followed by an extra UI phase before Phase 05.
 
 This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
@@ -18,7 +18,7 @@ Agus delegated automatic mode for the MVP (Phases 00–03). Phase exit sign-off 
 | 01 | Weather data integration | **Complete** | Hermes under delegation, 2026-12-05 | Hermes/Anthropic under delegation (AD-004), 2026-12-06 — reviews/p01-a-review.md, reviews/p01-b-review.md |
 | 02 | Domain and assessment | **Complete** | Hermes under delegation, 2026-12-06 | Hermes/Anthropic under delegation (AD-004), 2026-12-06 — reviews/p02-a-review.md, reviews/p02-b-review.md |
 | 03 | Frontend dashboard | **Complete** | Hermes under delegation, 2026-12-06 | Hermes/Google under delegation (AD-004), 2026-12-06 — reviews/p03-a-review.md, reviews/p03-b-review.md |
-| 04 | Persistence and offline (reduced scope, D-011) | **Authorized** | Agus, 2026-12-06 | — |
+| 04 | Persistence and offline (reduced scope, D-011) | **Complete** | Agus, 2026-12-06 | Hermes/Google under delegation (AD-004), 2026-12-06 — reviews/p04-review.md |
 | 05 | System verification | Not started | — | — |
 | 06 | Private deployment | Not started | — | — |
 | 07 | Real-world validation | Not started | — | — |
@@ -104,3 +104,5 @@ _No other blocker recorded._ Format: date · agent (harness/vendor/model) · tas
 | 2026-12-06 | Codex / OpenAI / GPT-6 | 03 / P03-B implement | Added timeline, hour detail, profile controls, windows panel, unit selector, DST/timeline E2E cases; typecheck/lint/format/test (39)/build pass. E2E blocked: sandbox Vite listen on 127.0.0.1:5173 → EPERM; evidence recorded, UI-004 screenshot unavailable. No assertion-level RED due server startup failure. | Hermes dispatches independent Gemini Step 2 verification and runs E2E in an environment permitting loopback. | Do not treat P03-B as verified; UI-004 grayscale screenshot pending; review user-limit classification/copy and window gating. |
 | 2026-12-06 | Hermes / Google / gemini-4-hydrogen | 03 / P03-B E2E + UI-004 | Disambiguated E2E strict-mode locators, captured grayscale screenshot  (inspected clean), all 6 gates exit 0 (39 unit, 22 E2E) | Independent Gemini Step 2 verification on p03-b | Manual device/owner UI-003 review pending |
 | 2026-12-06 | Hermes / Google / gemini-4-hydrogen | 03 close | P03-B + SHOULD-FIXes PASS (opencode/gemini-4-argon PASS-WITH-FIXES on a1936b0; Hermes/Google PASS on e979395, 39 unit + 23 E2E, all 6 gates exit 0); Phase 03 signed off under delegation (MVP Fases 00-03 complete) | Owner review of AD-005..AD-024, O-008, DSF-TC-UI-003 visual sign-off, and Phase 04 authorization | Manual physical-device checks & Tailscale Serve deployment remain for Phases 05-06 |
+| 2026-12-06 | Codex / OpenAI / GPT-6 | 04 / P04 implementation | Added four-field LocalStorage preferences, app-shell-only SW/asset manifest, offline copy/retention behavior, unit/E2E cases, RTM and evidence. Typecheck, lint (one existing hook dependency warning), format, 42 unit tests and build pass. E2E blocked: Vite bind to `127.0.0.1:5173` returned `listen EPERM`; evidence records added. | Hermes runs E2E in permitted loopback environment and performs independent review before Phase 04 close | DSF-TC-DAT-001 and DSF-TC-CACHE-001 E2E pending; no software behavior gate marked Pass without execution |
+| 2026-12-06 | Hermes / Google / gemini-4-hydrogen | 04 close | Fixed `App.tsx` cast/lint & `public/sw.js` crossorigin `cache.match(url.pathname)`, verified real SW offline reload on `vite preview` + 6/6 gates exit 0 (42 unit, 25 E2E), updated bilateral RTM & evidence; Phase 04 signed off under delegation | Extra UI phase planning & owner direction before Phase 05 | — |

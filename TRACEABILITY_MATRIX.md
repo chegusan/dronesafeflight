@@ -102,9 +102,9 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-DAT-002 | MUST | SYS-013 | UR-013 | adapters/openmeteo; domain/weather | DS-AC-001, DS-AC-002 | DSF-TC-DATA-001, DSF-TC-DATA-002 | — | Partial — display formatting Pass; selector/status invariance Not Run |
 | SRS-DAT-003 | MUST | SYS-SAF-003 | Constraint | domain/assessment | SR-DATA-004, D-004 | DSF-TC-FRESH-001 ★ | — | Not Run |
 | SRS-DAT-004 | MUST | SYS-NF-002 | Constraint | features/* | — | DSF-TC-UI-005 | AT-010 | Pass — each forecast error kind is understandable and recoverable |
-| SRS-DAT-005 | MUST | SYS-SAF-003 | Constraint | infrastructure/query | SR-DATA-005, DS-AC-008, D-011 | DSF-TC-CACHE-001 ★ | AT-010 | Not Run |
-| SRS-DAT-006 | SHOULD | SYS-016 | UR-016 | adapters/persistence (LocalStorage) | D-011 | DSF-TC-DAT-001 | — | Not Run |
-| SRS-DAT-007 | SHOULD | SYS-016 | UR-016 | adapters/persistence (LocalStorage) | D-011 | DSF-TC-DAT-001 | — | Not Run |
+| SRS-DAT-005 | MUST | SYS-SAF-003 | Constraint | infrastructure/query | SR-DATA-005, DS-AC-008, D-011 | DSF-TC-CACHE-001 ★ | AT-010 | Pass — offline refresh retention & offline SW shell reload verified |
+| SRS-DAT-006 | SHOULD | SYS-016 | UR-016 | adapters/persistence (LocalStorage) | D-011 | DSF-TC-DAT-001 | — | Pass — LocalStorage preference persistence & reload E2E passed |
+| SRS-DAT-007 | SHOULD | SYS-016 | UR-016 | adapters/persistence (LocalStorage) | D-011 | DSF-TC-DAT-001 | — | Pass — LocalStorage preference persistence & reload E2E passed |
 | SRS-NF-001 | MUST | SYS-012 | UR-012 | deployment | TECH_STACK deployment, D-014 | DSF-TC-NF-001 ★ | AT-016 | Not Run |
 | SRS-NF-002 | MUST | SYS-011 | UR-011 | presentation | — | DSF-TC-NF-002 | AT-014, AT-015 | Not Run |
 | SRS-NF-003 | MUST | SYS-NF-002 | Constraint | all | — | DSF-TC-UI-005 | AT-010 | Pass — UI error states recover without crash |
@@ -175,9 +175,9 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-DATA-002 | Unit | DS-AC-002, SRS-DAT-002 | Internal wind in m/s; display-unit change leaves assessment unchanged. | Pass — display-unit selector and status invariance E2E/unit passed |
 | DSF-TC-DATA-003 ★ | Unit + integration | DS-AC-003, SR-DATA-003, SRS-DAT-001, SRS-FCT-005 | Join on exact timestamps only; duplicate/unordered/missing timestamps → incomplete. | Pass — P01-B adapter tests; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-003_1.md` |
 | DSF-TC-DATA-004 ★ | Unit + component | DS-AC-004, SRS-WEA-007, SRS-ASM-006, SRS-DAT-001 | Null/malformed/non-finite distinguishable from 0; critical ones prevent Favourable. | Pass — P01-B adapter representation tests; assessment effect deferred to Phase 02; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-004_1.md` |
-| DSF-TC-CACHE-001 ★ | Integration + E2E | DS-AC-008, SR-DATA-005, SRS-DAT-005, D-011; AT-010 | Invalid refresh never replaces last valid in-memory forecast; retained data labelled with age; never called live. | Not Run |
+| DSF-TC-CACHE-001 ★ | Integration + E2E | DS-AC-008, SR-DATA-005, SRS-DAT-005, D-011; AT-010 | Invalid refresh never replaces last valid in-memory forecast; retained data labelled with age; never called live. | Pass — offline refresh retention + live SW `vite preview` offline reload verified (0 weather values) |
 | DSF-TC-READINESS-001 | Manual + review | DS-AC-009 | D-012 coverage contract implemented, variable/null contract, browser-origin CORS evidence, Open-Meteo terms/attribution reviewed. | Pass — P01-A browser evidence plus P01-B adapter contract; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-001-002_LOC-002_1.md` |
-| DSF-TC-DAT-001 | E2E | SRS-DAT-006, -007 (SHOULD) | Last location, profile, units, daylight setting restored after reload; nothing else stored. | Not Run |
+| DSF-TC-DAT-001 | E2E | SRS-DAT-006, -007 (SHOULD) | Last location, profile, units, daylight setting restored after reload; nothing else stored. | Pass — preferences restored across reload; no forecast/history in LocalStorage |
 | DSF-TC-UI-001 | Manual + E2E | SRS-UI-001, -006 | Layout usable at phone and desktop widths; touch, mouse and keyboard navigation of forecast hours. | Partial — desktop, keyboard and 390px touch E2E passed; physical-device manual checks in Phase 05 |
 | DSF-TC-UI-002 | Manual review | SRS-UI-002; URS §6 | Location, current conditions, status and next window visible on the primary screen without navigation. | Not Run |
 | DSF-TC-UI-003 | Owner review | SRS-UI-003 | Owner accepts the visual design as aviation-inspired (subjective; recorded sign-off). | Not Run |
@@ -205,7 +205,7 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | AT-007 | SRS-ASM-001 | DSF-TC-SAFETY-WIND-001 | Not Run |
 | AT-008 | SRS-ASM-001 | DSF-TC-SAFETY-RAIN-001 | Not Run |
 | AT-009 | SRS-ASM-006 | DSF-TC-SAFETY-DATA-001 | Not Run |
-| AT-010 | SRS-UI-005, SRS-DAT-004, -005, SRS-NF-003 | DSF-TC-UI-005, DSF-TC-CACHE-001 | Partial — UI-005 Pass; CACHE-001 Not Run |
+| AT-010 | SRS-UI-005, SRS-DAT-004, -005, SRS-NF-003 | DSF-TC-UI-005, DSF-TC-CACHE-001 | Pass — UI-005 and CACHE-001 E2E + SW offline reload verified |
 | AT-011 | SRS-DRN-005 | DSF-TC-PROFILE-003 | Pass — unit |
 | AT-012 | SRS-WIN-002 | DSF-TC-WINDOW-002 | Pass — unit |
 | AT-013 | SRS-WIN-004 | DSF-TC-WINDOW-002 | Pass — E2E pilot-review and no-favourable-window checks passed |

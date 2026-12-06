@@ -242,6 +242,77 @@ test("selected place coordinates are used for forecast requests", async ({
   await expect(page.getByText(/Europe\/Dublin/)).toBeVisible();
 });
 
+test("DSF-TC-DAT-001 preferences persist without forecast data or history", async ({
+  page,
+}) => {
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await page.getByLabel("Drone profile").selectOption("dji-mini-5-pro");
+  await page.getByLabel("Wind display").selectOption("m/s");
+  await page.getByLabel("Daylight filter").uncheck();
+  await page.reload();
+  await expect(
+    page.getByText(/Selected: Cork, Munster, Ireland/),
+  ).toBeVisible();
+  await expect(page.getByLabel("Drone profile")).toHaveValue("dji-mini-5-pro");
+  await expect(page.getByLabel("Wind display")).toHaveValue("m/s");
+  await expect(page.getByLabel("Daylight filter")).not.toBeChecked();
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("dsf.preferences.v1") ?? "{}"),
+  );
+  expect(Object.keys(stored).sort()).toEqual([
+    "daylight",
+    "lastLocation",
+    "profileId",
+    "unit",
+  ]);
+  expect(JSON.stringify(stored)).not.toMatch(
+    /forecast|history|retrievedAt|userLimits/i,
+  );
+});
+
+test("DSF-TC-CACHE-001 offline refresh retains provenance and offline reload has no weather", async ({
+  page,
+  context,
+}) => {
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await expect(
+    page.getByRole("region", { name: "Current conditions" }),
+  ).toBeVisible();
+  const priorFooter = await page.locator("footer").innerText();
+  await page.route("https://api.open-meteo.com/v1/forecast**", (route) =>
+    route.abort("internetdisconnected"),
+  );
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByText(/Refresh failed:/)).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Current conditions" }),
+  ).toBeVisible();
+  await expect(page.locator("footer")).toContainText(priorFooter);
+  await expect(page.getByText(/Forecast age: 0 min · Recent/)).toBeVisible();
+  await context.setOffline(false);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      get: () => false,
+    });
+  });
+  await page.reload();
+  await expect(page.getByText("Offline — no forecast available")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Current conditions" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".weather-grid strong")).toHaveCount(0);
+});
+
 test("current weather values show units and missing visibility as Unavailable", async ({
   page,
 }) => {

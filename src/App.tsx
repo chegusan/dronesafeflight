@@ -20,6 +20,11 @@ import Timeline from "./ui/Timeline";
 import HourDetail from "./ui/HourDetail";
 import WindowsPanel from "./ui/WindowsPanel";
 import ProfilePanel from "./ui/ProfilePanel";
+import {
+  readPreferences,
+  writePreferences,
+} from "./adapters/persistence/preferences";
+const INITIAL_PREFERENCES = readPreferences();
 type LoadedForecast = { place: Location; forecast: Forecast };
 function errorText(error: ProviderError) {
   return copy.errors[error.kind];
@@ -32,16 +37,21 @@ function samePlace(first: Location | undefined, second: Location): boolean {
   );
 }
 export default function App() {
-  const [location, setLocation] = useState<Location | null>(null);
+  const [location, setLocation] = useState<Location | null>(
+    INITIAL_PREFERENCES.lastLocation,
+  );
   const [loaded, setLoaded] = useState<LoadedForecast | null>(null);
   const [message, setMessage] = useState("");
   const [refreshError, setRefreshError] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(0);
-  const [unit, setUnit] = useState<"km/h" | "m/s">("km/h");
-  const [profile, setProfile] = useState<DroneProfile | null>(null);
+  const [unit, setUnit] = useState<"km/h" | "m/s">(INITIAL_PREFERENCES.unit);
+  const [profile, setProfile] = useState<DroneProfile | null>(
+    BUILT_IN_PROFILES.find(({ id }) => id === INITIAL_PREFERENCES.profileId) ??
+      null,
+  );
   const [altitude, setAltitude] = useState<AltitudeM>(10);
-  const [daylight, setDaylight] = useState(true);
+  const [daylight, setDaylight] = useState(INITIAL_PREFERENCES.daylight);
   const [selectedHour, setSelectedHour] = useState<number | null>(null);
   const forecastRequest = useRef(0);
   useEffect(() => {
@@ -63,10 +73,57 @@ export default function App() {
       setLoaded({ place, forecast: result.value });
       setMessage("");
     } else {
-      setMessage(errorText(result.error));
-      if (refreshing) setRefreshError(errorText(result.error));
+      const error = errorText(result.error);
+      const offline = typeof navigator !== "undefined" && !navigator.onLine;
+      if (refreshing && loaded !== null) {
+        setMessage("");
+        setRefreshError(error);
+      } else {
+        setMessage(offline ? copy.offlineNoForecast : error);
+        if (refreshing) setRefreshError(error);
+      }
     }
   }
+  useEffect(() => {
+    const initialLast = INITIAL_PREFERENCES.lastLocation;
+    if (!initialLast) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const requestId = ++forecastRequest.current;
+      setBusy(true);
+      setMessage(copy.loading);
+      void fetchForecast(initialLast).then((result) => {
+        if (cancelled || requestId !== forecastRequest.current) return;
+        setBusy(false);
+        if (result.ok) {
+          setNow(Date.now());
+          setLocation(initialLast);
+          setLoaded({ place: initialLast, forecast: result.value });
+          setMessage("");
+        } else {
+          const offline = typeof navigator !== "undefined" && !navigator.onLine;
+          setMessage(
+            offline ? copy.offlineNoForecast : errorText(result.error),
+          );
+        }
+      });
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+  useEffect(() => {
+    writePreferences({
+      lastLocation: location,
+      profileId:
+        profile?.id === "dji-neo-2" || profile?.id === "dji-mini-5-pro"
+          ? profile.id
+          : null,
+      unit,
+      daylight,
+    });
+  }, [location, profile, unit, daylight]);
   const forecast =
     loaded && location && samePlace(loaded.place, location)
       ? loaded.forecast
@@ -114,7 +171,14 @@ export default function App() {
         </p>
       )}
       <p className="live" aria-live="polite">
-        {busy ? copy.loading : message}
+        {busy
+          ? copy.loading
+          : loaded === null &&
+              typeof navigator !== "undefined" &&
+              !navigator.onLine &&
+              location
+            ? copy.offlineNoForecast
+            : message}
       </p>
       {forecast && (
         <>

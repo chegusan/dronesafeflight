@@ -34,6 +34,7 @@ export const copy = {
   freshnessBands: { recent: "Recent", ageing: "Ageing", stale: "Stale" },
   noPlaces: (query: string) => `No places found for "${query}"`,
   loading: "Loading forecast…",
+  offlineNoForecast: "Offline — no forecast available",
   locationDenied: "Location permission was denied. Search for a place instead.",
   locationUnavailable: "Location is unavailable. Search for a place instead.",
   coordinatePlace: (latitude: number, longitude: number) =>
