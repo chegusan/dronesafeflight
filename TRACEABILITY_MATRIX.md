@@ -76,7 +76,7 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-DRN-006 | MUST | SYS-SAF-002 | Constraint | domain/assessment | SR-DATA-006, D-010 | DSF-TC-PROFILE-004 ★ | — | Not Run |
 | SRS-DRN-007 | MUST | SYS-SAF-005 | Constraint | domain/drone | SR-PROFILE-002, DS-AC-006, D-010 | DSF-TC-PROFILE-001 ★ | — | Not Run |
 | SRS-ASM-001 | MUST | SYS-010 | UR-010 | domain/assessment | SR-WIND/GUST/RAIN/TEMP/VIS/STORM, D-008 | DSF-TC-SAFETY-WIND-001 ★, -GUST-001 ★, -RAIN-001 ★, -RAIN-002 ★, -TEMP-001 ★, -VIS-001 ★, -STORM-001 ★ | AT-007, AT-008 | Not Run |
-| SRS-ASM-002 | MUST | SYS-010 | UR-010 | domain/assessment | SR-AC-001 | DSF-TC-ASM-004, DSF-TC-SAFETY-AC-001 ★ | — | Not Run |
+| SRS-ASM-002 | MUST | SYS-010 | UR-010 | domain/assessment | SR-AC-001 | DSF-TC-ASM-004, DSF-TC-SAFETY-AC-001 ★ | — | Partial — P02-A unit boundary rules implemented; full SR-AC-001–009 review remains Not Run |
 | SRS-ASM-003 | MUST | SYS-010, SYS-SAF-002 | UR-010 | domain/assessment | SAFETY_RULES §2 | DSF-TC-SAFETY-DATA-001 ★ | — | Not Run |
 | SRS-ASM-004 | MUST | SYS-010 | UR-010 | domain/assessment; features/assessment | SR-WIN-003 | DSF-TC-ASM-001 | — | Not Run |
 | SRS-ASM-005 | MUST | SYS-SAF-004 | Constraint | domain/assessment | SR-PRIORITY-001, SR-DATA-002 | DSF-TC-SAFETY-DATA-001 ★ | — | Not Run |
@@ -149,25 +149,25 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-WND-001 | Integration + component | SRS-WND-001, -002; AT-006 | Speed and direction shown for 10/80/120/180 m where provided; no interpolated heights. | Not Run |
 | DSF-TC-WND-002 | Unit + component | SRS-WND-003, -006 | Sustained wind and gust visually and textually distinct; direction stated as "from", degrees true. | Not Run |
 | DSF-TC-WND-003 ★ | Component + review | SRS-WND-008 | No height is presented as authorised; 180 m labelled above the 120 m Open-category limit and not selectable for assessment. | Not Run |
-| DSF-TC-PROFILE-001 ★ | Unit + component | SRS-DRN-003, -007; DS-AC-006 | Manufacturer facts (with source URL/date), product defaults and user limits shown and stored separately; no inferred gust rating or water resistance. | Not Run |
-| DSF-TC-PROFILE-002 ★ | Unit + component | SRS-DRN-001, -002, -004; SR-PROFILE-001–004 | Neo 2 and Mini 5 Pro profiles load with their official values and sources; invalid/inverted/non-finite/relaxing limits rejected. | Not Run |
+| DSF-TC-PROFILE-001 ★ | Unit + component | SRS-DRN-003, -007; DS-AC-006 | Manufacturer facts (with source URL/date), product defaults and user limits shown and stored separately; no inferred gust rating or water resistance. | Pass — unit facts/limits separation; component half Not Run — Phase 03 |
+| DSF-TC-PROFILE-002 ★ | Unit + component | SRS-DRN-001, -002, -004; SR-PROFILE-001–004 | Neo 2 and Mini 5 Pro profiles load with their official values and sources; invalid/inverted/non-finite/relaxing limits rejected. | Pass — unit profile validation; component half Not Run — Phase 03 |
 | DSF-TC-PROFILE-003 | Unit + E2E | SRS-DRN-005; AT-011 | Tightening a profile limit recalculates all slots and windows. | Not Run |
 | DSF-TC-PROFILE-004 ★ | Unit | SRS-DRN-006 | No/incomplete profile → assessment incomplete ("Select a drone profile"), never Favourable. | Not Run |
-| DSF-TC-ASM-001 | Unit + component | SRS-ASM-004 | Each slot result lists the rule(s) and values that produced it. | Not Run |
+| DSF-TC-ASM-001 | Unit + component | SRS-ASM-004 | Each slot result lists the rule(s) and values that produced it. | Pass — unit reason metadata; component half Not Run — Phase 03 |
 | DSF-TC-ASM-002 | Unit | SRS-ASM-007; AT-018 | Same inputs + rule version → identical output (run twice, deep-equal). | Not Run |
 | DSF-TC-ASM-003 ★ | Component + review | SRS-ASM-008, -009, SYS-SAF-001; AT-017 | Assessment marked "meteorological guidance only" and "airspace restrictions not verified"; no text says safe/approved/legal. | Not Run |
 | DSF-TC-ASM-004 | Unit + review | SRS-ASM-002, -010 | Rule set carries a version identifier matching SAFETY_RULES; it is displayed or retrievable with each result. | Not Run |
-| DSF-TC-SAFETY-WIND-001 ★ | Unit | SR-WIND-001/002, SR-UNIT-001; AT-007 | Boundaries per SAFETY_RULES §9, identical in m/s and km/h. | Not Run |
-| DSF-TC-SAFETY-GUST-001 ★ | Unit | SR-GUST-001/002 | Boundaries per §9. | Not Run |
-| DSF-TC-SAFETY-RAIN-001 ★ | Unit | SR-RAIN-001/003, D-005, D-005b; AT-008 | 0 mm Favourable; any > 0 mm Unfavourable for both MVP profiles; a precipitation weather code with 0 mm does **not** make the slot Unfavourable (D-005b withdrawn); missing ≠ 0. | Not Run |
-| DSF-TC-SAFETY-RAIN-002 ★ | Unit | SR-RAIN-002/004 | Probability boundaries per §9; missing probability → "unavailable", not Insufficient (D-006). | Not Run |
-| DSF-TC-SAFETY-TEMP-001 ★ | Unit | SR-TEMP-001/002 | Boundaries per §9. | Not Run |
-| DSF-TC-SAFETY-VIS-001 ★ | Unit | SR-VIS-001/002, D-006 | Boundaries per §9; missing visibility → "unavailable", not Insufficient. | Not Run |
-| DSF-TC-SAFETY-STORM-001 ★ | Unit + integration | SR-STORM-001/002, D-007 | Codes 95/96/99 → Unfavourable; unknown code → Insufficient data with raw code shown. | Not Run (unblocked by D-007) |
-| DSF-TC-SAFETY-ALT-001 ★ | Unit + component | SR-ALT-001–006, SRS-WND-005 | No gust invented at altitude; 80/120 m slots ≥ Caution with "gust unknown" reason; known adverse gust still Unfavourable. | Not Run |
-| DSF-TC-SAFETY-DATA-001 ★ | Unit + integration | SR-DATA-001–006, SR-PRIORITY-001/002, D-006; AT-009 | Missing critical variable → Insufficient data; known Unfavourable stays visible alongside it; precedence Unfavourable > Insufficient > Caution > Favourable. | Not Run |
+| DSF-TC-SAFETY-WIND-001 ★ | Unit | SR-WIND-001/002, SR-UNIT-001; AT-007 | Boundaries per SAFETY_RULES §9, identical in m/s and km/h. | Pass — unit; component half Not Run — Phase 03 |
+| DSF-TC-SAFETY-GUST-001 ★ | Unit | SR-GUST-001/002 | Boundaries per §9. | Pass — unit |
+| DSF-TC-SAFETY-RAIN-001 ★ | Unit | SR-RAIN-001/003, D-005, D-005b; AT-008 | 0 mm Favourable; any > 0 mm Unfavourable for both MVP profiles; a precipitation weather code with 0 mm does **not** make the slot Unfavourable (D-005b withdrawn); missing ≠ 0. | Pass — unit |
+| DSF-TC-SAFETY-RAIN-002 ★ | Unit | SR-RAIN-002/004 | Probability boundaries per §9; missing probability → "unavailable", not Insufficient (D-006). | Pass — unit |
+| DSF-TC-SAFETY-TEMP-001 ★ | Unit | SR-TEMP-001/002 | Boundaries per §9. | Pass — unit |
+| DSF-TC-SAFETY-VIS-001 ★ | Unit | SR-VIS-001/002, D-006 | Boundaries per §9; missing visibility → "unavailable", not Insufficient. | Pass — unit |
+| DSF-TC-SAFETY-STORM-001 ★ | Unit + integration | SR-STORM-001/002, D-007 | Codes 95/96/99 → Unfavourable; unknown code → Insufficient data with raw code shown. | Pass — unit; integration/component half Not Run — Phase 03 |
+| DSF-TC-SAFETY-ALT-001 ★ | Unit + component | SR-ALT-001–006, SRS-WND-005 | No gust invented at altitude; 80/120 m slots ≥ Caution with "gust unknown" reason; known adverse gust still Unfavourable. | Pass — unit; component half Not Run — Phase 03 |
+| DSF-TC-SAFETY-DATA-001 ★ | Unit + integration | SR-DATA-001–006, SR-PRIORITY-001/002, D-006; AT-009 | Missing critical variable → Insufficient data; known Unfavourable stays visible alongside it; precedence Unfavourable > Insufficient > Caution > Favourable. | Pass — unit; integration half Not Run — Phase 03 |
 | DSF-TC-SAFETY-AC-001 ★ | Unit + review | SR-AC-001–009 | All SAFETY_RULES acceptance criteria verified; AC-009 is a review gate. | Not Run |
-| DSF-TC-FRESH-001 ★ | Unit | SR-DATA-004, SR-STALE-001, DS-AC-007, D-004 | Age 30 min Recent; 30 min + 1 s Ageing → ≥ Caution; 120 min Ageing; 120 min + 1 s Stale → Insufficient, no windows. | Not Run |
+| DSF-TC-FRESH-001 ★ | Unit | SR-DATA-004, SR-STALE-001, DS-AC-007, D-004 | Age 30 min Recent; 30 min + 1 s Ageing → ≥ Caution; 120 min Ageing; 120 min + 1 s Stale → Insufficient, no windows. | Pass — unit |
 | DSF-TC-WINDOW-001 ★ | Unit | SR-WIN-001/002, SRS-WIN-001, -005 | Expired, gapped, out-of-coverage, Insufficient or Unfavourable slots never form a window. | Not Run |
 | DSF-TC-WINDOW-002 ★ | Unit + component | SRS-WIN-002–004, D-003, D-009; AT-012, AT-013 | At 10 m, ≥ 2 consecutive Favourable slots → Favourable window with start/end/status. At 80/120 m → Pilot-review window, never Favourable. 1-slot runs → no window. No favourable window → explicit message. | Not Run |
 | DSF-TC-DAY-001 ★ | Unit + E2E | SR-DAY-001–005 | Filter on by default; off changes candidates only; invalid sunrise/timezone → daylight unavailable. | Not Run |

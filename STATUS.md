@@ -1,6 +1,6 @@
 # DroneSafeFlight — Project Status
 
-**Last updated:** 2026-12-05 (Europe/Dublin)  
+**Last updated:** 2026-12-06 (Europe/Dublin)
 **Current phase:** 02 — Domain and assessment  
 **Phase 02 authorization:** Authorized 2026-12-06 under owner delegation (AD-004). Plan `.hermes/plans/p02/PLAN.md` rev 4 approved. Phase 01 closed — see `reviews/p01-b-review.md`. Orchestrator: Hermes desktop session only (owner, 2026-12-06).
 
@@ -92,3 +92,4 @@ _No other blocker recorded._ Format: date · agent (harness/vendor/model) · tas
 | 2026-12-05 | Claude Code / Anthropic / Claude Sonnet 5.5 (via polly) | 01 / P01-A | Scaffold (Vite+React+TS, eslint domain boundary, Playwright); live browser CORS e2e Pass on Chromium 159; lint guard verified; Open-Meteo terms reviewed (CC BY 4.0, attribution link needed in UI, free tier non-commercial); AD-012 (@types/react, @types/react-dom, owner-approved); evidence `TEST_EVIDENCE/2026-12-05_DSF-TC-READINESS-001_1.md`; RTM READINESS-001 Partial | P01-B adapters; independent different-vendor verification of P01-A | Phase 03 must show Open-Meteo attribution link |
 | 2026-12-06 | Codex / OpenAI / GPT-6 | 01 / P01-B | Forecast/geocoding adapters and fixture tests implemented; all six packet gates exit 0; `npm test` 11 passed; evidence `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-003_1.md`, `..._DATA-004_1.md`, `..._DATA-001-002_LOC-002_1.md`; RTM updated, READINESS-001 Pass | Independent different-vendor verification; Phase 03 display and location component halves | DATA-002 display and LOC-002 component remain Not Run — Phase 03 |
 | 2026-12-06 | Hermes / Anthropic / Claude Opus 5.5 | 01 close | P01-B PASS (codex impl, claude_code verify, Hermes live-parse check); zod removed (AD-017); Phase 01 signed off under delegation; Phase 02 authorized | P02-A dispatch | AD-005…AD-017 pending owner review; O-008 |
+| 2026-12-06 | Polly / OpenAI / GPT-6 (Codex) | 02 / P02-A | Implemented profiles, limits, and slot assessment; TDD RED asserted (13 failed assertions, not import errors), then green; all five gates exit 0; 25 tests pass; evidence recorded for 12 ★ IDs; RTM unit statuses updated | Independent Anthropic verification of Phase 02 boundary tests and full suite; then P02-B | Composite profile/assessment RTM rows retain Phase 03 halves as Not Run; verifier pending |
