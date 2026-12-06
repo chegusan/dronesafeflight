@@ -10,7 +10,6 @@ import type {
 import { PRECEDENCE } from "./types";
 
 const minuteMs = 60_000;
-const hourMs = 3_600_000;
 const wmoCodes = new Set([
   0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77,
   80, 81, 82, 85, 86, 95, 96, 99,
@@ -48,12 +47,20 @@ function checkReading(
   field: string,
   code: Reason["code"],
   rule: string,
-  classify: (value: number) => { status: Status; limit?: number } | null,
+  classify: (value: number) => {
+    status: Status;
+    limit?: number;
+    code?: Reason["code"];
+  } | null,
   reasons: Reason[],
-  missingStatus: Status = "insufficient",
+  info: SlotAssessment["info"],
+  optional = false,
+  optionalField?: "precipitationProbabilityPct" | "visibilityM",
 ): number | undefined {
-  if (!reading.ok) {
-    if (missingStatus === "insufficient")
+  if (!reading.ok || !Number.isFinite(reading.value)) {
+    if (optional && optionalField !== undefined)
+      info.push({ code: "unavailable-optional", field: optionalField });
+    else
       reasons.push(
         reason("missing-critical", "insufficient", "SR-DATA-001", field),
       );
@@ -62,7 +69,14 @@ function checkReading(
   const result = classify(reading.value);
   if (result !== null && result.status !== "favourable")
     reasons.push(
-      reason(code, result.status, rule, field, reading.value, result.limit),
+      reason(
+        result.code ?? code,
+        result.status,
+        result.code === "missing-critical" ? "SR-DATA-001" : rule,
+        field,
+        reading.value,
+        result.limit,
+      ),
     );
   return reading.value;
 }
@@ -94,6 +108,7 @@ export function assessSlot(
           ? { status: "caution", limit: ctx.limits.windCautionMps }
           : { status: "unfavourable", limit: ctx.limits.windUnfavMps },
     reasons,
+    info,
   );
 
   checkReading(
@@ -108,6 +123,7 @@ export function assessSlot(
           ? { status: "caution", limit: ctx.limits.gustCautionMps }
           : { status: "unfavourable", limit: ctx.limits.gustUnfavMps },
     reasons,
+    info,
   );
   if (ctx.altitudeM !== 10)
     reasons.push(
@@ -126,28 +142,13 @@ export function assessSlot(
     "SR-RAIN-001",
     (value) =>
       value < 0
-        ? { status: "insufficient", limit: 0 }
+        ? { status: "insufficient", limit: 0, code: "missing-critical" }
         : value > 0
           ? { status: "unfavourable", limit: 0 }
           : null,
     reasons,
+    info,
   );
-  if (slot.precipitationMm.ok && slot.precipitationMm.value < 0) {
-    const last = reasons[reasons.length - 1];
-    if (last?.code === "precipitation") {
-      reasons.pop();
-      reasons.push(
-        reason(
-          "missing-critical",
-          "insufficient",
-          "SR-DATA-001",
-          "precipitationMm",
-          slot.precipitationMm.value,
-          0,
-        ),
-      );
-    }
-  }
 
   checkReading(
     slot.precipitationProbabilityPct,
@@ -161,13 +162,10 @@ export function assessSlot(
           ? { status: "caution", limit: 20 }
           : { status: "unfavourable", limit: 60 },
     reasons,
-    "favourable",
+    info,
+    true,
+    "precipitationProbabilityPct",
   );
-  if (!slot.precipitationProbabilityPct.ok)
-    info.push({
-      code: "unavailable-optional",
-      field: "precipitationProbabilityPct",
-    });
 
   checkReading(
     slot.temperatureC,
@@ -189,6 +187,7 @@ export function assessSlot(
                     : ctx.limits.tempFavToC,
               },
     reasons,
+    info,
   );
 
   checkReading(
@@ -203,10 +202,10 @@ export function assessSlot(
           ? { status: "caution", limit: 5000 }
           : null,
     reasons,
-    "favourable",
+    info,
+    true,
+    "visibilityM",
   );
-  if (!slot.visibilityM.ok)
-    info.push({ code: "unavailable-optional", field: "visibilityM" });
 
   checkReading(
     slot.weatherCode,
@@ -217,35 +216,15 @@ export function assessSlot(
       if (value === 95 || value === 96 || value === 99)
         return { status: "unfavourable", limit: value };
       if (!Number.isInteger(value) || !wmoCodes.has(value))
-        return { status: "insufficient", limit: value };
+        return {
+          status: "insufficient",
+          code: "weather-code-unknown",
+        };
       return null;
     },
     reasons,
+    info,
   );
-  if (
-    slot.weatherCode.ok &&
-    !(
-      slot.weatherCode.value === 95 ||
-      slot.weatherCode.value === 96 ||
-      slot.weatherCode.value === 99
-    ) &&
-    (!Number.isInteger(slot.weatherCode.value) ||
-      !wmoCodes.has(slot.weatherCode.value))
-  ) {
-    const last = reasons[reasons.length - 1];
-    if (last?.code === "thunderstorm") {
-      reasons.pop();
-      reasons.push(
-        reason(
-          "weather-code-unknown",
-          "insufficient",
-          "SR-STORM-002",
-          "weatherCode",
-          slot.weatherCode.value,
-        ),
-      );
-    }
-  }
 
   if (ctx.freshness.band === "unknown")
     reasons.push(
@@ -273,8 +252,4 @@ export function assessSlot(
     );
 
   return { time: slot.time, status: statusOf(reasons), reasons, info };
-}
-
-export function slotDurationMs(): number {
-  return hourMs;
 }

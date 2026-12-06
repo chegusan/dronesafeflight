@@ -215,6 +215,51 @@ describe("slot assessment", () => {
     ).toBe("unfavourable");
   });
 
+  it("treats non-finite readings as missing critical or unavailable optional", () => {
+    const critical = [
+      "windSpeedMps[10]",
+      "windGusts10mMps",
+      "precipitationMm",
+      "temperatureC",
+      "weatherCode",
+    ];
+    for (const field of critical) {
+      const result = assess(
+        withField(favourableSlot(0), field, { ok: true, value: Number.NaN }),
+      );
+      expect(result.status).toBe("insufficient");
+      expect(result.reasons).toContainEqual(
+        expect.objectContaining({ code: "missing-critical", field }),
+      );
+    }
+    const infinitePrecipitation = assess(
+      withField(favourableSlot(0), "precipitationMm", {
+        ok: true,
+        value: Number.POSITIVE_INFINITY,
+      }),
+    );
+    expect(infinitePrecipitation.status).toBe("insufficient");
+    expect(infinitePrecipitation.reasons).toContainEqual(
+      expect.objectContaining({
+        code: "missing-critical",
+        field: "precipitationMm",
+      }),
+    );
+    for (const field of [
+      "visibilityM",
+      "precipitationProbabilityPct",
+    ] as const) {
+      const result = assess(
+        withField(favourableSlot(0), field, { ok: true, value: Number.NaN }),
+      );
+      expect(result.status).toBe("favourable");
+      expect(result.info).toContainEqual({
+        code: "unavailable-optional",
+        field,
+      });
+    }
+  });
+
   it("applies freshness boundaries and clock-skew policy", () => {
     expect(freshnessOf(0, 30 * 60_000)).toEqual({ band: "recent", ageMin: 30 });
     expect(

@@ -8,6 +8,14 @@ describe("effective limits (AD-013)", () => {
       windCautionMps: 15 / 3.6,
       windUnfavMps: 15 / 3.6,
     });
+    expect(effectiveLimits({ gustMaxMps: 5 / 3.6 })).toMatchObject({
+      gustCautionMps: 5 / 3.6,
+      gustUnfavMps: 5 / 3.6,
+    });
+    expect(effectiveLimits({ sustainedWindMaxMps: 25 / 3.6 })).toMatchObject({
+      windCautionMps: 20 / 3.6,
+      windUnfavMps: 25 / 3.6,
+    });
     expect(effectiveLimits({ minTempC: 0 })).toMatchObject({
       tempUnfavBelowC: 0,
       tempFavFromC: 5,
