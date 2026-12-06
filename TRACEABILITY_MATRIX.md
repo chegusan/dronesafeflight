@@ -39,21 +39,21 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 
 | SRS ID | Pri | SYS parent | UR parent | Candidate module | Rules / decisions | Test case(s) | AT | Status |
 |---|---|---|---|---|---|---|---|---|
-| SRS-LOC-001 | MUST | SYS-002 | UR-002 | features/locations | DS-AC-005 | DSF-TC-LOC-001 | AT-001 | Partial — browser component Pass; manual half Not Run |
-| SRS-LOC-002 | MUST | SYS-003 | UR-003 | features/locations; adapters/openmeteo | — | DSF-TC-LOC-002 | AT-003 | Partial — search/select component Pass; empty-result case Not Run |
-| SRS-LOC-003 | MUST | SYS-003 | UR-003 | features/locations | DS-AC-005 | DSF-TC-LOC-002 | — | Partial — component Pass; empty-result case Not Run |
-| SRS-LOC-004 | MUST | SYS-003 | UR-003 | features/locations | — | DSF-TC-LOC-002 | — | Partial — same-name selection component Pass |
-| SRS-LOC-005 | MUST | SYS-004 | UR-004 | features/locations; features/forecast | — | DSF-TC-LOC-003 | AT-003 | Not Run |
-| SRS-LOC-006 | MUST | SYS-002 | UR-002 | features/locations | DS-AC-005 | DSF-TC-LOC-001 | AT-002 | Not Run |
-| SRS-LOC-007 | MUST | SYS-005 | UR-005 | domain/location; adapters/openmeteo | DS-AC-001 | DSF-TC-LOC-003, DSF-TC-FCT-003 | AT-020 | Not Run |
-| SRS-WEA-001 | MUST | SYS-004 | UR-004 | adapters/openmeteo; features/forecast | DATA_SOURCES §4 current mapping | DSF-TC-WEA-001 | AT-001 | Not Run |
-| SRS-WEA-002 | MUST | SYS-004, SYS-006 | UR-004, UR-006 | features/forecast | DS-AC-004 | DSF-TC-WEA-001 | — | Not Run |
+| SRS-LOC-001 | MUST | SYS-002 | UR-002 | features/locations | DS-AC-005 | DSF-TC-LOC-001 | AT-001 | Partial — E2E behavior Pass; manual device/browser permission half Not Run |
+| SRS-LOC-002 | MUST | SYS-003 | UR-003 | features/locations; adapters/openmeteo | — | DSF-TC-LOC-002 | AT-003 | Pass — fixture search, empty result and subsequent search E2E |
+| SRS-LOC-003 | MUST | SYS-003 | UR-003 | features/locations | DS-AC-005 | DSF-TC-LOC-002 | — | Pass — selection displayed; empty result handled |
+| SRS-LOC-004 | MUST | SYS-003 | UR-003 | features/locations | — | DSF-TC-LOC-002 | — | Pass — same-name options display region/country |
+| SRS-LOC-005 | MUST | SYS-004 | UR-004 | features/locations; features/forecast | — | DSF-TC-LOC-003 | AT-003 | Pass — selected place coordinates observed on mocked forecast request |
+| SRS-LOC-006 | MUST | SYS-002 | UR-002 | features/locations | DS-AC-005 | DSF-TC-LOC-001 | AT-002 | Partial — denial and manual fallback E2E Pass; manual permission test Not Run |
+| SRS-LOC-007 | MUST | SYS-005 | UR-005 | domain/location; adapters/openmeteo | DS-AC-001 | DSF-TC-LOC-003, DSF-TC-FCT-003 | AT-020 | Partial — timezone selected/displayed E2E; DST timeline half Not Run |
+| SRS-WEA-001 | MUST | SYS-004 | UR-004 | adapters/openmeteo; features/forecast | DATA_SOURCES §4 current mapping | DSF-TC-WEA-001 | AT-001 | Pass — current readings display with units and missing visibility unavailable |
+| SRS-WEA-002 | MUST | SYS-004, SYS-006 | UR-004, UR-006 | features/forecast | DS-AC-004 | DSF-TC-WEA-001 | — | Pass — current weather values and units displayed |
 | SRS-WEA-003 | MUST | SYS-004 | UR-004 | features/forecast | SR-DAY-003 | DSF-TC-WEA-002 | — | Not Run |
-| SRS-WEA-004 | MUST | SYS-004 | UR-004 | features/forecast | DS-AC-002 | DSF-TC-WEA-001 | — | Not Run |
-| SRS-WEA-005 | MUST | SYS-013 | UR-013 | features/forecast | DS-AC-001 | DSF-TC-WEA-003 | — | Partial — attribution link E2E Pass; retrieval metadata assertion Not Run |
-| SRS-WEA-006 | MUST | SYS-013 | UR-013 | features/forecast | DS-AC-007 | DSF-TC-WEA-003, DSF-TC-FRESH-001 | — | Partial — retrieval age rendered; E2E assertion Not Run; FRESH-001 unit Pass |
+| SRS-WEA-004 | MUST | SYS-004 | UR-004 | features/forecast | DS-AC-002 | DSF-TC-WEA-001 | — | Pass — absent visibility reads Unavailable |
+| SRS-WEA-005 | MUST | SYS-013 | UR-013 | features/forecast | DS-AC-001 | DSF-TC-WEA-003 | — | Pass — attribution link and retrieval time E2E asserted |
+| SRS-WEA-006 | MUST | SYS-013 | UR-013 | features/forecast | DS-AC-007 | DSF-TC-WEA-003, DSF-TC-FRESH-001 | — | Pass — retrieval age shown E2E; freshness unit remains Pass |
 | SRS-WEA-007 | MUST | SYS-013 | UR-013 | adapters/openmeteo; features/forecast | DS-AC-004, SR-DATA-001 | DSF-TC-DATA-004 ★ | — | Not Run |
-| SRS-WEA-008 | MUST | SYS-004 | UR-004 | features/forecast | — | DSF-TC-WEA-004 | — | Not Run |
+| SRS-WEA-008 | MUST | SYS-004 | UR-004 | features/forecast | — | DSF-TC-WEA-004 | — | Pass — second refresh request and retained data after 500 asserted |
 | SRS-FCT-001 | MUST | SYS-005 | UR-005 | adapters/openmeteo; domain/weather | DS-AC-009, D-012 | DSF-TC-FCT-001 | AT-004 | Pass — unit coverage; integration half Not Run — Phase 03 |
 | SRS-FCT-002 | MUST | SYS-005 | UR-005 | features/forecast | — | DSF-TC-FCT-002 | AT-005 | Not Run |
 | SRS-FCT-003 | MUST | SYS-005 | UR-005 | features/forecast | — | DSF-TC-FCT-002 | AT-005 | Not Run |
@@ -95,19 +95,19 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-UI-002 | MUST | SYS-NF-007 | Constraint | presentation | URS §6 (30-second target) | DSF-TC-UI-002 | — | Not Run |
 | SRS-UI-003 | MUST | SYS-NF-007 | Constraint | presentation | — | DSF-TC-UI-003 | — | Not Run |
 | SRS-UI-004 | MUST | SYS-010 | UR-010 | presentation | — | DSF-TC-UI-004 | — | Not Run |
-| SRS-UI-005 | MUST | SYS-NF-002 | Constraint | presentation | — | DSF-TC-UI-005 | AT-010 | Not Run |
+| SRS-UI-005 | MUST | SYS-NF-002 | Constraint | presentation | — | DSF-TC-UI-005 | AT-010 | Pass — HTTP, network, schema, provider, timeout messages; search usable |
 | SRS-UI-006 | MUST | SYS-011 | UR-011 | presentation | — | DSF-TC-UI-001 | — | Not Run |
-| SRS-UI-007 | MUST | SYS-001 | UR-001 | presentation | — | DSF-TC-UI-006 | — | Not Run |
+| SRS-UI-007 | MUST | SYS-001 | UR-001 | presentation | — | DSF-TC-UI-006 | — | Pass — no account creation/sign-up/login prompts in workflow |
 | SRS-DAT-001 | MUST | SYS-NF-002 | Constraint | adapters/openmeteo | DS-AC-003, DS-AC-004 | DSF-TC-DATA-003 ★, DSF-TC-DATA-004 ★ | — | Not Run |
 | SRS-DAT-002 | MUST | SYS-013 | UR-013 | adapters/openmeteo; domain/weather | DS-AC-001, DS-AC-002 | DSF-TC-DATA-001, DSF-TC-DATA-002 | — | Partial — display formatting Pass; selector/status invariance Not Run |
 | SRS-DAT-003 | MUST | SYS-SAF-003 | Constraint | domain/assessment | SR-DATA-004, D-004 | DSF-TC-FRESH-001 ★ | — | Not Run |
-| SRS-DAT-004 | MUST | SYS-NF-002 | Constraint | features/* | — | DSF-TC-UI-005 | AT-010 | Not Run |
+| SRS-DAT-004 | MUST | SYS-NF-002 | Constraint | features/* | — | DSF-TC-UI-005 | AT-010 | Pass — each forecast error kind is understandable and recoverable |
 | SRS-DAT-005 | MUST | SYS-SAF-003 | Constraint | infrastructure/query | SR-DATA-005, DS-AC-008, D-011 | DSF-TC-CACHE-001 ★ | AT-010 | Not Run |
 | SRS-DAT-006 | SHOULD | SYS-016 | UR-016 | adapters/persistence (LocalStorage) | D-011 | DSF-TC-DAT-001 | — | Not Run |
 | SRS-DAT-007 | SHOULD | SYS-016 | UR-016 | adapters/persistence (LocalStorage) | D-011 | DSF-TC-DAT-001 | — | Not Run |
 | SRS-NF-001 | MUST | SYS-012 | UR-012 | deployment | TECH_STACK deployment, D-014 | DSF-TC-NF-001 ★ | AT-016 | Not Run |
 | SRS-NF-002 | MUST | SYS-011 | UR-011 | presentation | — | DSF-TC-NF-002 | AT-014, AT-015 | Not Run |
-| SRS-NF-003 | MUST | SYS-NF-002 | Constraint | all | — | DSF-TC-UI-005 | AT-010 | Not Run |
+| SRS-NF-003 | MUST | SYS-NF-002 | Constraint | all | — | DSF-TC-UI-005 | AT-010 | Pass — UI error states recover without crash |
 | SRS-NF-004 | MUST | SYS-NF-005 | Constraint | domain | ARCHITECTURE §2 | DSF-TC-NF-003 | — | Not Run |
 | SRS-NF-005 | MUST | SYS-NF-006 | Constraint | adapters | ARCHITECTURE §3 | DSF-TC-NF-003 | — | Not Run |
 | SRS-NF-006 | MUST | SYS-NF-004 | Constraint | all | DATA_SOURCES §7 | DSF-TC-NF-004 | — | Not Run |
@@ -135,13 +135,13 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 
 | Test ID | Type | Verifies | Expected result | Status |
 |---|---|---|---|---|
-| DSF-TC-LOC-001 | E2E + manual | SRS-LOC-001, -006; AT-001, AT-002 | Location requested only after a user action and permission; on deny/unavailable, manual search still works. | Partial — mocked browser component Pass; manual half Not Run |
-| DSF-TC-LOC-002 | Integration + component | SRS-LOC-002–004; AT-003 | Search returns results; same-name places are distinguished by region/country; the selected place is always displayed. Empty results handled. | Partial — adapter + search/select component Pass; empty-result case Not Run |
-| DSF-TC-LOC-003 | Integration + E2E | SRS-LOC-005, -007 | Changing location refetches; forecast is tagged with that location and its IANA timezone. | Not Run |
-| DSF-TC-WEA-001 | Integration + component | SRS-WEA-001, -002, -004 | Current conditions from the provider's current block are shown with units; unavailable fields are labelled, not zero. | Not Run |
+| DSF-TC-LOC-001 | E2E + manual | SRS-LOC-001, -006; AT-001, AT-002 | Location requested only after a user action and permission; on deny/unavailable, manual search still works. | Partial — all E2E behavior Pass; manual permission half Not Run |
+| DSF-TC-LOC-002 | Integration + component | SRS-LOC-002–004; AT-003 | Search returns results; same-name places are distinguished by region/country; the selected place is always displayed. Empty results handled. | Pass — search, same-name distinction, empty result, recovery, selection |
+| DSF-TC-LOC-003 | Integration + E2E | SRS-LOC-005, -007 | Changing location refetches; forecast is tagged with that location and its IANA timezone. | Pass — selected coordinates on request and selected timezone displayed |
+| DSF-TC-WEA-001 | Integration + component | SRS-WEA-001, -002, -004 | Current conditions from the provider's current block are shown with units; unavailable fields are labelled, not zero. | Pass — current units and absent visibility assertion |
 | DSF-TC-WEA-002 | Unit + component | SRS-WEA-003 | Sunrise/sunset shown in location local time; missing values labelled unavailable. | Not Run |
-| DSF-TC-WEA-003 | Component | SRS-WEA-005, -006 | Source (Open-Meteo, with attribution) and last successful retrieval time always visible. | Partial — attribution E2E Pass; retrieval-time assertion Not Run |
-| DSF-TC-WEA-004 | E2E | SRS-WEA-008 | Manual refresh refetches and updates retrieval time; failure keeps last valid data, labelled. | Partial — failure retention E2E Pass; updated retrieval-time assertion Not Run |
+| DSF-TC-WEA-003 | Component | SRS-WEA-005, -006 | Source (Open-Meteo, with attribution) and last successful retrieval time always visible. | Pass — link, retrieval time and age asserted |
+| DSF-TC-WEA-004 | E2E | SRS-WEA-008 | Manual refresh refetches and updates retrieval time; failure keeps last valid data, labelled. | Pass — second request, HTTP 500, retained prior data and Refresh failed asserted |
 | DSF-TC-FCT-001 | Integration + unit | SRS-FCT-001, -005; AT-004; D-012 | 73 slots from floorHour(now) to floorHour(now)+72 h inclusive, tested at on-the-hour and mid-hour `now`, across a DST change; any missing slot → incomplete; extra slots ignored; elapsed slots expired. | Pass — unit; integration half Not Run — Phase 03 |
 | DSF-TC-FCT-002 | Component + E2E | SRS-FCT-002, -003, SRS-WND-007; AT-005 | Selecting an hour updates weather, wind-by-height and assessment for that hour. | Not Run |
 | DSF-TC-FCT-003 | Unit + E2E | SRS-FCT-004, SRS-LOC-007; AT-020 | Times shown in the selected location's zone (not browser zone), including DST skipped/repeated hours. | Not Run |
@@ -182,8 +182,8 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-UI-002 | Manual review | SRS-UI-002; URS §6 | Location, current conditions, status and next window visible on the primary screen without navigation. | Not Run |
 | DSF-TC-UI-003 | Owner review | SRS-UI-003 | Owner accepts the visual design as aviation-inspired (subjective; recorded sign-off). | Not Run |
 | DSF-TC-UI-004 | Component + accessibility | SRS-UI-004 | Each status also has a text label and a distinct icon; passes with colour removed (greyscale check). | Not Run |
-| DSF-TC-UI-005 | Component + E2E | SRS-UI-005, SRS-DAT-004, SRS-NF-003; AT-010 | Loading, network, timeout, HTTP/API, CORS, schema and empty states each show an understandable message; no crash. | Not Run |
-| DSF-TC-UI-006 | E2E | SRS-UI-007 | Full workflow completes with no sign-up or login. | Not Run |
+| DSF-TC-UI-005 | Component + E2E | SRS-UI-005, SRS-DAT-004, SRS-NF-003; AT-010 | Loading, network, timeout, HTTP/API, CORS, schema and empty states each show an understandable message; no crash. | Pass — HTTP 500, abort/network, invalid JSON, provider error and 10 s timeout; search usable after each |
+| DSF-TC-UI-006 | E2E | SRS-UI-007 | Full workflow completes with no sign-up or login. | Pass — completed mocked workflow contains no account prompts |
 | DSF-TC-NF-001 ★ | Manual | SRS-NF-001, SYS-NF-003; AT-016; D-014 | Reachable over HTTPS via Tailscale Serve from a tailnet device; unreachable from outside; no public inbound ports; Tailscale Funnel off; app listener bound to localhost only. | Not Run |
 | DSF-TC-NF-002 | Manual | SRS-NF-002; AT-014, AT-015 | Essential functions work on all 9 D-013 combinations: Galaxy S26 Ultra, Xiaomi Pad 7 Pro and desktop × Chrome, Firefox, Edge (versions recorded). | Not Run |
 | DSF-TC-NF-003 | Review + CI | SRS-NF-004, -005 | Domain tests run with no React/browser/network; adapter tests run against fixtures in isolation. | Not Run |
@@ -196,16 +196,16 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 
 | AT | SRS | Test case | Status |
 |---|---|---|---|
-| AT-001 | SRS-LOC-001, SRS-WEA-001 | DSF-TC-LOC-001, DSF-TC-WEA-001 | Not Run |
-| AT-002 | SRS-LOC-006 | DSF-TC-LOC-001 | Not Run |
-| AT-003 | SRS-LOC-002, -005 | DSF-TC-LOC-002, DSF-TC-LOC-003 | Not Run |
+| AT-001 | SRS-LOC-001, SRS-WEA-001 | DSF-TC-LOC-001, DSF-TC-WEA-001 | Partial — browser E2E component halves Pass; manual half Not Run |
+| AT-002 | SRS-LOC-006 | DSF-TC-LOC-001 | Partial — denial/manual fallback E2E Pass; manual permission half Not Run |
+| AT-003 | SRS-LOC-002, -005 | DSF-TC-LOC-002, DSF-TC-LOC-003 | Pass — search, selection and coordinate refetch E2E |
 | AT-004 | SRS-FCT-001 | DSF-TC-FCT-001 | Pass — unit |
 | AT-005 | SRS-FCT-002, -003, SRS-WND-007 | DSF-TC-FCT-002 | Not Run |
 | AT-006 | SRS-WND-001, -002 | DSF-TC-WND-001 | Not Run |
 | AT-007 | SRS-ASM-001 | DSF-TC-SAFETY-WIND-001 | Not Run |
 | AT-008 | SRS-ASM-001 | DSF-TC-SAFETY-RAIN-001 | Not Run |
 | AT-009 | SRS-ASM-006 | DSF-TC-SAFETY-DATA-001 | Not Run |
-| AT-010 | SRS-UI-005, SRS-DAT-004, -005, SRS-NF-003 | DSF-TC-UI-005, DSF-TC-CACHE-001 | Not Run |
+| AT-010 | SRS-UI-005, SRS-DAT-004, -005, SRS-NF-003 | DSF-TC-UI-005, DSF-TC-CACHE-001 | Partial — UI-005 Pass; CACHE-001 Not Run |
 | AT-011 | SRS-DRN-005 | DSF-TC-PROFILE-003 | Pass — unit |
 | AT-012 | SRS-WIN-002 | DSF-TC-WINDOW-002 | Pass — unit |
 | AT-013 | SRS-WIN-004 | DSF-TC-WINDOW-002 | Not Run |

@@ -1,20 +1,56 @@
 import type { Page } from "@playwright/test";
+import corkFixture from "../src/adapters/openmeteo/__fixtures__/forecast-cork.json" with { type: "json" };
+import dstFixture from "../src/adapters/openmeteo/__fixtures__/forecast-dst.json" with { type: "json" };
+import geocodingFixture from "../src/adapters/openmeteo/__fixtures__/geocoding-cork.json" with { type: "json" };
+type JsonObject = Record<string, unknown>;
 export type ForecastVariant = "default" | "dst" | "favourable";
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function forecastBody(variant: ForecastVariant): JsonObject {
+  const source: unknown = variant === "dst" ? dstFixture : corkFixture;
+  if (!isObject(source)) throw new Error("Forecast fixture must be an object");
+  const body: JsonObject = structuredClone(source);
+  if (variant !== "favourable") return body;
+  const hourlyValue = body.hourly;
+  if (!isObject(hourlyValue)) throw new Error("Fixture hourly data is missing");
+  for (const [key, value] of Object.entries(hourlyValue)) {
+    if (!Array.isArray(value) || key === "time") continue;
+    const favourableValues = value.map(() =>
+      key.includes("temperature")
+        ? 15
+        : key.includes("visibility")
+          ? 20000
+          : key.includes("wind_speed")
+            ? 2
+            : key.includes("wind_gusts")
+              ? 3
+              : key.includes("weather_code")
+                ? 1
+                : 0,
+    );
+    Reflect.set(hourlyValue, key, favourableValues);
+  }
+  return body;
+}
+export function forecastWithoutVisibility(): JsonObject {
+  const body = forecastBody("default");
+  const current = body.current;
+  if (!isObject(current)) throw new Error("Fixture current data is missing");
+  Reflect.deleteProperty(current, "visibility");
+  return body;
+}
 export async function mockForecast(
   page: Page,
   variant: ForecastVariant = "default",
 ) {
-  const fixture =
-    variant === "dst" ? "forecast-dst.json" : "forecast-cork.json";
+  const body = forecastBody(variant);
   await page.route("https://api.open-meteo.com/v1/forecast**", (route) =>
-    route.fulfill({ path: `src/adapters/openmeteo/__fixtures__/${fixture}` }),
+    route.fulfill({ json: body }),
   );
   await page.route(
     "https://geocoding-api.open-meteo.com/v1/search**",
-    (route) =>
-      route.fulfill({
-        path: "src/adapters/openmeteo/__fixtures__/geocoding-cork.json",
-      }),
+    (route) => route.fulfill({ json: geocodingFixture }),
   );
 }
 export async function setupLocationStub(page: Page) {
