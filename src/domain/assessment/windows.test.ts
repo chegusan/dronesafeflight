@@ -267,6 +267,14 @@ describe("P02-B windows and daylight", () => {
       expect(enabled.daylight.unavailableSlots, testCase.label).toEqual(
         testCase.bad,
       );
+      for (const time of testCase.bad) {
+        expect(
+          [...enabled.favourableWindows, ...enabled.pilotReviewWindows].some(
+            (window) => window.start <= time && time < window.end,
+          ),
+          testCase.label,
+        ).toBe(false);
+      }
       expect(enabled.slots, testCase.label).toEqual(disabled.slots);
       expect(disabled.daylight.unavailableSlots, testCase.label).toEqual([]);
       if (testCase.validTimezone === undefined) {
@@ -289,6 +297,42 @@ describe("P02-B windows and daylight", () => {
         expect(control.daylight.unavailableSlots).toEqual([]);
         expect(control.favourableWindows.length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("DSF-TC-DAY-001 accepts valid Intl timezones beyond canonical names", () => {
+    const base = baseForecast();
+    const t = Date.parse("2026-12-06T09:00:00Z");
+    const slots = [favourableSlot(t), favourableSlot(t + 3_600_000)];
+    const daily = [
+      {
+        date: t,
+        sunrise: reading(t - 3_600_000),
+        sunset: reading(t + 5 * 3_600_000),
+      },
+    ];
+    for (const timezone of ["Asia/Kolkata", "UTC", "Europe/Kyiv"]) {
+      const result = windows(
+        withSlots(base, slots, { timezone, daily }),
+        t,
+        10,
+        true,
+      );
+      expect(result.daylight.unavailableSlots, timezone).toEqual([]);
+      expect(result.favourableWindows.length, timezone).toBeGreaterThan(0);
+    }
+    for (const timezone of ["", "Not/AZone"]) {
+      const result = windows(
+        withSlots(base, slots, { timezone, daily }),
+        t,
+        10,
+        true,
+      );
+      expect(result.daylight.unavailableSlots, timezone).toEqual([
+        t,
+        t + 3_600_000,
+      ]);
+      expect(result.favourableWindows).toEqual([]);
     }
   });
 });

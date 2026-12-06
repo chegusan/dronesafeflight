@@ -118,6 +118,20 @@ describe("P02-B forecast assessment", () => {
       now: start,
     });
     expect(invalid.slots[0]?.reasons.at(-1)?.code).toBe("profile-invalid");
+    const invalidProfileGust = {
+      ...must(slots[0]),
+      windGusts10mMps: { ok: true as const, value: 3 },
+    };
+    const invalidProfileAssessment = assessForecast(
+      { ...onGrid(base, [invalidProfileGust], start), retrievedAt: start },
+      { ...opts, profile: invalidProfile, now: start },
+    );
+    expect(invalidProfileAssessment.slots[0]?.status).not.toBe("unfavourable");
+    expect(
+      invalidProfileAssessment.slots[0]?.reasons.some(
+        (reason) => reason.code === "gust-10m",
+      ),
+    ).toBe(false);
     const adverseSlot = {
       ...must(slots[0]),
       precipitationMm: { ok: true as const, value: 1 },

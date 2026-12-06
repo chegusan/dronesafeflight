@@ -2,10 +2,15 @@ import type { Forecast } from "../weather/types";
 import type { Freshness, Reason, SlotAssessment, Window } from "./types";
 
 const hourMs = 3_600_000;
-const supportedTimezones = new Set([
-  ...Intl.supportedValuesOf("timeZone"),
-  "Europe/Dublin",
-]);
+function isValidTimeZone(tz: unknown): boolean {
+  if (typeof tz !== "string" || tz.length === 0) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function daylightOf(
   forecast: Forecast,
@@ -14,10 +19,7 @@ export function daylightOf(
 ): { filter: boolean; unavailableSlots: number[]; daylightSlots: number[] } {
   if (!filter) return { filter, unavailableSlots: [], daylightSlots: times };
   const timezone = forecast.timezone;
-  const validTimezone =
-    typeof timezone === "string" &&
-    timezone.length > 0 &&
-    supportedTimezones.has(timezone);
+  const validTimezone = isValidTimeZone(timezone);
   const daylightSlots: number[] = [];
   const unavailableSlots: number[] = [];
   for (const time of times) {
@@ -71,10 +73,7 @@ export function findWindows(
   const allowed = new Set(input.daylightSlots ?? slots.map(({ time }) => time));
   const unavailable = new Set(input.unavailableSlots);
   const eligible = slots.filter(
-    (slot) =>
-      slot.time >= input.start &&
-      allowed.has(slot.time) &&
-      !unavailable.has(slot.time),
+    (slot) => allowed.has(slot.time) && !unavailable.has(slot.time),
   );
   const runs = (
     accept: (slot: SlotAssessment) => boolean,
