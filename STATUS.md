@@ -1,8 +1,8 @@
 # DroneSafeFlight — Project Status
 
 **Last updated:** 2026-12-06 (Europe/Dublin)
-**Current phase:** 03 — Complete (MVP Fases 00–03 done; Phase 04 awaiting owner authorization)  
-**Phase 03 authorization:** Authorized 2026-12-06 under owner delegation (AD-004). Plan `.hermes/plans/p03/PLAN.md` rev 2 approved. Phase 02 closed — see `reviews/p02-b-review.md`. Orchestrator: Hermes desktop session only (owner, 2026-12-06).
+**Current phase:** 04 — Preferences and app-shell offline behavior  
+**Phase 04 authorization:** Authorized by owner (Agus, 2026-12-06): proceed with Phase 04, followed by an extra UI phase before Phase 05.
 
 This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
 
@@ -18,7 +18,7 @@ Agus delegated automatic mode for the MVP (Phases 00–03). Phase exit sign-off 
 | 01 | Weather data integration | **Complete** | Hermes under delegation, 2026-12-05 | Hermes/Anthropic under delegation (AD-004), 2026-12-06 — reviews/p01-a-review.md, reviews/p01-b-review.md |
 | 02 | Domain and assessment | **Complete** | Hermes under delegation, 2026-12-06 | Hermes/Anthropic under delegation (AD-004), 2026-12-06 — reviews/p02-a-review.md, reviews/p02-b-review.md |
 | 03 | Frontend dashboard | **Complete** | Hermes under delegation, 2026-12-06 | Hermes/Google under delegation (AD-004), 2026-12-06 — reviews/p03-a-review.md, reviews/p03-b-review.md |
-| 04 | Persistence and offline (reduced scope, D-011) | Not started | — | — |
+| 04 | Persistence and offline (reduced scope, D-011) | **Authorized** | Agus, 2026-12-06 | — |
 | 05 | System verification | Not started | — | — |
 | 06 | Private deployment | Not started | — | — |
 | 07 | Real-world validation | Not started | — | — |
