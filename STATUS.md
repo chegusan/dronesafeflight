@@ -1,8 +1,8 @@
 # DroneSafeFlight — Project Status
 
 **Last updated:** 2026-12-06 (Europe/Dublin)
-**Current phase:** 02 — Domain and assessment  
-**Phase 02 authorization:** Authorized 2026-12-06 under owner delegation (AD-004). Plan `.hermes/plans/p02/PLAN.md` rev 4 approved. Phase 01 closed — see `reviews/p01-b-review.md`. Orchestrator: Hermes desktop session only (owner, 2026-12-06).
+**Current phase:** 03 — Frontend dashboard  
+**Phase 03 authorization:** Authorized 2026-12-06 under owner delegation (AD-004). Plan `.hermes/plans/p03/PLAN.md` rev 2 approved. Phase 02 closed — see `reviews/p02-b-review.md`. Orchestrator: Hermes desktop session only (owner, 2026-12-06).
 
 This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
 
@@ -16,8 +16,8 @@ Agus delegated automatic mode for the MVP (Phases 00–03). Phase exit sign-off 
 |---|---|---|---|---|
 | 00 | Foundation | **Complete** | Agus, 2026-12-05 | Hermes/Anthropic under delegation (AD-004), 2026-12-05 — reviews/p00-docs-review-2.md |
 | 01 | Weather data integration | **Complete** | Hermes under delegation, 2026-12-05 | Hermes/Anthropic under delegation (AD-004), 2026-12-06 — reviews/p01-a-review.md, reviews/p01-b-review.md |
-| 02 | Domain and assessment | **Authorized** | Hermes under delegation, 2026-12-06 | — |
-| 03 | Frontend dashboard | Not started | — | — |
+| 02 | Domain and assessment | **Complete** | Hermes under delegation, 2026-12-06 | Hermes/Anthropic under delegation (AD-004), 2026-12-06 — reviews/p02-a-review.md, reviews/p02-b-review.md |
+| 03 | Frontend dashboard | **Authorized** | Hermes under delegation, 2026-12-06 | — |
 | 04 | Persistence and offline (reduced scope, D-011) | Not started | — | — |
 | 05 | System verification | Not started | — | — |
 | 06 | Private deployment | Not started | — | — |
@@ -93,4 +93,6 @@ _No other blocker recorded._ Format: date · agent (harness/vendor/model) · tas
 | 2026-12-06 | Codex / OpenAI / GPT-6 | 01 / P01-B | Forecast/geocoding adapters and fixture tests implemented; all six packet gates exit 0; `npm test` 11 passed; evidence `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-003_1.md`, `..._DATA-004_1.md`, `..._DATA-001-002_LOC-002_1.md`; RTM updated, READINESS-001 Pass | Independent different-vendor verification; Phase 03 display and location component halves | DATA-002 display and LOC-002 component remain Not Run — Phase 03 |
 | 2026-12-06 | Hermes / Anthropic / Claude Opus 5.5 | 01 close | P01-B PASS (codex impl, claude_code verify, Hermes live-parse check); zod removed (AD-017); Phase 01 signed off under delegation; Phase 02 authorized | P02-A dispatch | AD-005…AD-017 pending owner review; O-008 |
 | 2026-12-06 | Polly / OpenAI / GPT-6 (Codex) | 02 / P02-A | Implemented profiles, limits, and slot assessment; TDD RED asserted (13 failed assertions, not import errors), then green; all five gates exit 0; 25 tests pass; evidence recorded for 12 ★ IDs; RTM unit statuses updated | Independent Anthropic verification of Phase 02 boundary tests and full suite; then P02-B | Composite profile/assessment RTM rows retain Phase 03 halves as Not Run; verifier pending |
+| 2026-12-06 | Polly / OpenAI / GPT-6 (Codex) | 02 / P02-B | Implemented forecast assessment, 73-slot coverage, profile fallback, window calculation and daylight filtering; TDD RED had 7 runtime failures; focused suite 7 tests passes; evidence recorded for four ★ IDs; RTM unit statuses updated | Independent Anthropic verification and full suite/gates; Phase 02 review | E2E/component/review halves remain Not Run — Phase 03 or independent review; DST fixture exact horizon reviewed |
 | 2026-12-06 | Polly / OpenAI / GPT-6 (Codex) | 02 / P02-B-fix | Replaced canonical timezone list with Intl validation (AD-024); added valid timezone, DAY-001 exclusion, and PROFILE-004 invalid-limit assertions; initial RED: Asia/Kolkata rejected (focused run 1 failed / 7 passed); all five gates exit 0; `npm test`: 8 files, 34 test functions pass; evidence updated | Independent Anthropic verification re-check; Phase 02 review | E2E/component/review halves remain Not Run — Phase 03 or independent review; DST fixture exact horizon reviewed |
+| 2026-12-06 | Hermes / Anthropic / Claude Opus 5.5 | 02 close | P02-B + fix PASS (codex impl, claude_code verify; timezone check fixed, AD-024); restored the original P02-B handoff row the fix overwrote; Phase 02 signed off under delegation; Phase 03 authorized | P03-A dispatch | AD-005…AD-024 pending owner review; O-008 |
