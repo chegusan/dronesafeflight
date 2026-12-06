@@ -34,20 +34,16 @@ export default function App() {
   }, []);
   async function load(place: Location, refreshing = false) {
     const requestId = ++forecastRequest.current;
-    setLocation(place);
     setBusy(true);
     setMessage(copy.loading);
     setRefreshError("");
-    if (!refreshing) {
-      setLoaded((current) =>
-        current && samePlace(current.place, place) ? current : null,
-      );
-    }
+    if (loaded === null) setLocation(place);
     const result = await fetchForecast(place);
     if (requestId !== forecastRequest.current) return;
     setBusy(false);
     if (result.ok) {
       setNow(Date.now());
+      setLocation(place);
       setLoaded({ place, forecast: result.value });
       setMessage("");
     } else {
@@ -110,13 +106,9 @@ export default function App() {
             {refreshError && (
               <p role="status">{copy.refreshError(refreshError)}</p>
             )}
-            {forecast.coverage.complete === false && (
+            {assessment?.coverage.complete === false && (
               <p role="status">
-                {copy.forecastIncomplete(
-                  forecast.coverage.problems.filter(
-                    (problem) => problem.kind === "missing",
-                  ).length,
-                )}
+                {copy.forecastIncomplete(assessment.coverage.missing.length)}
               </p>
             )}
             <div className="weather-grid">

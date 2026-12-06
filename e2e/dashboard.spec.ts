@@ -90,6 +90,11 @@ test("retains previous data after refresh fails", async ({ page }) => {
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByText(/Refresh failed/)).toBeVisible();
   await expect(page.getByText("Temperature")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Weather data by Open-Meteo.com" }),
+  ).toBeVisible();
+  await expect(page.locator("footer")).toContainText(/retrieved .*\d{2}:\d{2}/);
+  await expect(page.getByText(/Forecast age: 0 min · Recent/)).toBeVisible();
 });
 
 test("search handles empty results and then returns usable place results", async ({
@@ -178,6 +183,27 @@ test("attribution shows retrieval time and age", async ({ page }) => {
   await expect(page.getByText(/Forecast age: 0 min · Recent/)).toBeVisible();
 });
 
+test("shows incomplete coverage when an hourly slot is missing", async ({
+  page,
+}) => {
+  const incomplete = forecastJson();
+  const hourly = incomplete.hourly as Record<string, unknown>;
+  for (const [key, values] of Object.entries(hourly)) {
+    if (Array.isArray(values)) values.splice(12, 1);
+    else throw new Error(`Hourly fixture field ${key} is not an array`);
+  }
+  await page.route("https://api.open-meteo.com/v1/forecast**", (route) =>
+    route.fulfill({ json: incomplete }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await expect(
+    page.getByText(/Forecast incomplete: 1 hours missing/),
+  ).toBeVisible();
+});
+
 test("refresh makes a second request and retains the successful forecast on HTTP failure", async ({
   page,
 }) => {
@@ -199,6 +225,11 @@ test("refresh makes a second request and retains the successful forecast on HTTP
   await expect.poll(() => calls).toBe(2);
   await expect(page.getByText(/Refresh failed/)).toBeVisible();
   await expect(page.getByText("Temperature")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Weather data by Open-Meteo.com" }),
+  ).toBeVisible();
+  await expect(page.locator("footer")).toContainText(/retrieved .*\d{2}:\d{2}/);
+  await expect(page.getByText(/Forecast age: 0 min · Recent/)).toBeVisible();
 });
 
 test("dashboard has no account sign-up or login prompts", async ({ page }) => {
@@ -350,10 +381,89 @@ test("does not show the previous place forecast after a new place request fails"
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByText("0.0 °C", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("0.0 °C", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(/Selected: Cork, Munster, Ireland/),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Selected: Cork, Georgia, United States/),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Weather data by Open-Meteo.com" }),
+  ).toBeVisible();
+  await expect(page.locator("footer")).toContainText(/retrieved .*\d{2}:\d{2}/);
+  await expect(page.getByText(/Forecast age: 0 min · Recent/)).toBeVisible();
+});
+
+test("ignores a slow earlier forecast after a newer place succeeds", async ({
+  page,
+}) => {
+  let releaseEarlier: (() => void) | undefined;
+  let requestCount = 0;
+  await page.route(
+    "https://api.open-meteo.com/v1/forecast**",
+    async (route) => {
+      requestCount += 1;
+      if (requestCount === 1) {
+        await new Promise<void>((resolve) => {
+          releaseEarlier = resolve;
+        });
+        await route.fulfill({ json: forecastJson() });
+      } else {
+        const newer = forecastJson("favourable");
+        const current = newer.current as Record<string, unknown>;
+        current.temperature_2m = 15;
+        await route.fulfill({ json: newer });
+      }
+    },
+  );
+  await page.route(
+    "https://geocoding-api.open-meteo.com/v1/search**",
+    async (route) => {
+      const query = new URL(route.request().url()).searchParams.get("name");
+      await route.fulfill({
+        json: {
+          results: [
+            query === "Ireland"
+              ? {
+                  name: "Cork",
+                  admin1: "Munster",
+                  country: "Ireland",
+                  latitude: 51.89797,
+                  longitude: -8.47061,
+                }
+              : {
+                  name: "Cork",
+                  admin1: "Georgia",
+                  country: "United States",
+                  latitude: 33.21679,
+                  longitude: -83.86324,
+                },
+          ],
+        },
+      });
+    },
+  );
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Ireland");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await expect.poll(() => requestCount).toBe(1);
+  await page.getByLabel("Search for a place").fill("Georgia");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page
+    .getByRole("button", { name: /Cork, Georgia, United States/ })
+    .click();
+  await expect.poll(() => requestCount).toBe(2);
   await expect(
     page.getByText(/Selected: Cork, Georgia, United States/),
   ).toBeVisible();
+  await expect(page.getByText("15.0 °C", { exact: true })).toBeVisible();
+  releaseEarlier?.();
+  await expect(page.getByText(/Selected: Cork, Munster, Ireland/)).toHaveCount(
+    0,
+  );
+  await expect(page.getByText("15.0 °C", { exact: true })).toBeVisible();
 });
 
 test("geolocation success selects the returned coordinates as the place", async ({

@@ -5,6 +5,7 @@ import {
   localTime,
   reasonCopy,
   reasonText,
+  statusLabel,
   temperatureText,
   windText,
 } from "./format";
@@ -55,6 +56,7 @@ describe("display formatting", () => {
       [
         ...values(copy),
         ...values(reasonCopy),
+        ...values(statusLabel),
         copy.noPlaces("sample"),
         copy.forecastIncomplete(3),
         copy.coordinatePlace(51, -8),
