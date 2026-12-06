@@ -16,7 +16,9 @@ export default function WindowsPanel({
       <h2>{copy.windows}</h2>
       <p>{copy.hourly}</p>
       <p>{copy.forecastLimitations}</p>
-      {assessment.noFavourableWindow && <p>{copy.noFavourableWindow}</p>}
+      {profileSelected && assessment.noFavourableWindow && (
+        <p>{copy.noFavourableWindow}</p>
+      )}
       <ul aria-label={copy.windows}>
         {profileSelected && (
           <>

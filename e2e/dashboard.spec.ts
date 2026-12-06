@@ -50,6 +50,32 @@ test("timeline selection, hour detail, profiles, windows, limits and display uni
   await expect(
     page.getByText(/must be finite, positive/).first(),
   ).toBeVisible();
+  await page.getByLabel("Assessment altitude").selectOption("10");
+  await page.getByLabel("Sustained wind limit (km/h)").fill("3.6");
+  await expect(page.locator(".timeline-hour[aria-pressed=true]")).toContainText(
+    "Unfavourable",
+  );
+  await page.getByLabel("Sustained wind limit (km/h)").fill("");
+  await expect(page.locator(".timeline-hour[aria-pressed=true]")).toContainText(
+    "Favourable",
+  );
+  const windowCountDaylight = await page
+    .getByRole("list", { name: "Flight windows" })
+    .getByRole("listitem")
+    .count();
+  await page.getByLabel("Daylight filter").uncheck();
+  const windowCountAllHours = await page
+    .getByRole("list", { name: "Flight windows" })
+    .getByRole("listitem")
+    .count();
+  expect(windowCountAllHours).toBeGreaterThanOrEqual(windowCountDaylight);
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
   await page.getByLabel("Wind display").selectOption("m/s");
   const statuses = await page.locator(".timeline-hour").allInnerTexts();
   await expect(page.locator("body")).not.toContainText(
@@ -563,4 +589,32 @@ test("geolocation success selects the returned coordinates as the place", async 
       .getByRole("region", { name: "Current conditions" })
       .getByText("0.0 °C", { exact: true }),
   ).toBeVisible();
+});
+
+test("mobile 390px layout has no horizontal overflow and supports touch tap", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(1796483869000));
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).tap();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).tap();
+  await page.getByLabel("Drone profile").selectOption("dji-neo-2");
+  const second = page.locator(".timeline-hour").nth(1);
+  await second.tap();
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await context.close();
 });
