@@ -1,11 +1,17 @@
+import type { Forecast } from "../weather/types";
+import { DEFAULT_LIMITS, effectiveLimits } from "./limits";
+import { validateProfile, type DroneProfile } from "../drone/profiles";
+import { daylightOf, findWindows } from "./windows";
 import type { HourlySlot, Reading } from "../weather/types";
-import type {
-  AltitudeM,
-  EffectiveLimits,
-  Freshness,
-  Reason,
-  SlotAssessment,
-  Status,
+import {
+  RULESET_VERSION,
+  type AltitudeM,
+  type Assessment,
+  type EffectiveLimits,
+  type Freshness,
+  type Reason,
+  type SlotAssessment,
+  type Status,
 } from "./types";
 import { PRECEDENCE } from "./types";
 
@@ -252,4 +258,84 @@ export function assessSlot(
     );
 
   return { time: slot.time, status: statusOf(reasons), reasons, info };
+}
+
+export function assessForecast(
+  forecast: Forecast,
+  input: {
+    now: number;
+    altitudeM: AltitudeM;
+    profile: DroneProfile | null;
+    daylightFilter: boolean;
+  },
+): Assessment {
+  const start = Math.floor(input.now / 3_600_000) * 3_600_000;
+  const grid = Array.from(
+    { length: 73 },
+    (_, index) => start + index * 3_600_000,
+  );
+  const byTime = new Map(forecast.hourly.map((slot) => [slot.time, slot]));
+  const slots = grid.flatMap((time) => {
+    const slot = byTime.get(time);
+    return slot === undefined ? [] : [slot];
+  });
+  const missing = grid.filter((time) => !byTime.has(time));
+  const profileValid =
+    input.profile !== null && validateProfile(input.profile).ok;
+  const profileId =
+    input.profile === null || !profileValid ? null : input.profile.id;
+  const limits =
+    profileValid && input.profile !== null
+      ? effectiveLimits(input.profile.userLimits)
+      : DEFAULT_LIMITS;
+  const freshness = freshnessOf(forecast.retrievedAt, input.now);
+  const assessments: SlotAssessment[] = slots.map((slot) => {
+    const assessment = assessSlot(slot, {
+      altitudeM: input.altitudeM,
+      limits,
+      freshness,
+    });
+    if (profileValid) return assessment;
+    const code = input.profile === null ? "no-profile" : "profile-invalid";
+    const profileReason: Reason = {
+      code,
+      status: "insufficient",
+      rule: input.profile === null ? "SRS-DRN-006" : "SR-DATA-006",
+      field: "profile",
+    };
+    return {
+      ...assessment,
+      status:
+        assessment.status === "unfavourable" ? "unfavourable" : "insufficient",
+      reasons: [...assessment.reasons, profileReason],
+    };
+  });
+  const daylight = daylightOf(
+    forecast,
+    assessments.map(({ time }) => time),
+    input.daylightFilter,
+  );
+  const windows = findWindows(assessments, {
+    start,
+    daylightFilter: input.daylightFilter,
+    unavailableSlots: daylight.unavailableSlots,
+    daylightSlots: daylight.daylightSlots,
+    freshness,
+  });
+  return {
+    rulesetVersion: RULESET_VERSION,
+    now: input.now,
+    altitudeM: input.altitudeM,
+    profileId,
+    freshness,
+    coverage: { complete: missing.length === 0, missing },
+    slots: assessments,
+    daylight: {
+      filter: daylight.filter,
+      unavailableSlots: daylight.unavailableSlots,
+    },
+    favourableWindows: windows.favourableWindows,
+    pilotReviewWindows: windows.pilotReviewWindows,
+    noFavourableWindow: windows.favourableWindows.length === 0,
+  };
 }

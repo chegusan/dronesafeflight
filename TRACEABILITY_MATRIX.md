@@ -54,11 +54,11 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-WEA-006 | MUST | SYS-013 | UR-013 | features/forecast | DS-AC-007 | DSF-TC-WEA-003, DSF-TC-FRESH-001 | — | Not Run |
 | SRS-WEA-007 | MUST | SYS-013 | UR-013 | adapters/openmeteo; features/forecast | DS-AC-004, SR-DATA-001 | DSF-TC-DATA-004 ★ | — | Not Run |
 | SRS-WEA-008 | MUST | SYS-004 | UR-004 | features/forecast | — | DSF-TC-WEA-004 | — | Not Run |
-| SRS-FCT-001 | MUST | SYS-005 | UR-005 | adapters/openmeteo; domain/weather | DS-AC-009, D-012 | DSF-TC-FCT-001 | AT-004 | Not Run |
+| SRS-FCT-001 | MUST | SYS-005 | UR-005 | adapters/openmeteo; domain/weather | DS-AC-009, D-012 | DSF-TC-FCT-001 | AT-004 | Pass — unit coverage; integration half Not Run — Phase 03 |
 | SRS-FCT-002 | MUST | SYS-005 | UR-005 | features/forecast | — | DSF-TC-FCT-002 | AT-005 | Not Run |
 | SRS-FCT-003 | MUST | SYS-005 | UR-005 | features/forecast | — | DSF-TC-FCT-002 | AT-005 | Not Run |
 | SRS-FCT-004 | MUST | SYS-005 | UR-005 | shared/time; features/forecast | DS-AC-001 | DSF-TC-FCT-003 | AT-020 | Not Run |
-| SRS-FCT-005 | MUST | SYS-013 | UR-013 | domain/weather; features/forecast | DS-AC-003, SR-DATA-003, SR-WIN-002, D-012 | DSF-TC-FCT-001, DSF-TC-DATA-003 ★ | — | Not Run |
+| SRS-FCT-005 | MUST | SYS-013 | UR-013 | domain/weather; features/forecast | DS-AC-003, SR-DATA-003, SR-WIN-002, D-012 | DSF-TC-FCT-001, DSF-TC-DATA-003 ★ | — | Pass — P02-B unit coverage; integration half Not Run — Phase 03 |
 | SRS-FCT-006 | MUST | SYS-SAF-006 | Constraint | features/forecast | SAFETY_RULES Appendix A proposed copy | DSF-TC-FCT-004 ★ | — | Not Run |
 | SRS-WND-001 | MUST | SYS-007 | UR-007 | features/wind | D-002 | DSF-TC-WND-001 | AT-006 | Not Run |
 | SRS-WND-002 | MUST | SYS-007 | UR-007 | features/wind | D-002 | DSF-TC-WND-001 | AT-006 | Not Run |
@@ -72,8 +72,8 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-DRN-002 | MUST | SYS-009 | UR-009 | domain/drone | SR-PROFILE-001, D-005, D-010 | DSF-TC-PROFILE-002 ★ | — | Not Run |
 | SRS-DRN-003 | MUST | SYS-SAF-005 | Constraint | domain/drone; features/settings | SR-PROFILE-001/002, DS-AC-006 | DSF-TC-PROFILE-001 ★ | — | Not Run |
 | SRS-DRN-004 | MUST | SYS-009 | UR-009 | domain/drone | SR-PROFILE-004, D-008 | DSF-TC-PROFILE-002 ★ | — | Not Run |
-| SRS-DRN-005 | MUST | SYS-010 | UR-010 | features/assessment | D-008 | DSF-TC-PROFILE-003 | AT-011 | Not Run |
-| SRS-DRN-006 | MUST | SYS-SAF-002 | Constraint | domain/assessment | SR-DATA-006, D-010 | DSF-TC-PROFILE-004 ★ | — | Not Run |
+| SRS-DRN-005 | MUST | SYS-010 | UR-010 | features/assessment | D-008 | DSF-TC-PROFILE-003 | AT-011 | Pass — unit; E2E half Not Run — Phase 03 |
+| SRS-DRN-006 | MUST | SYS-SAF-002 | Constraint | domain/assessment | SR-DATA-006, D-010 | DSF-TC-PROFILE-004 ★ | — | Pass — unit |
 | SRS-DRN-007 | MUST | SYS-SAF-005 | Constraint | domain/drone | SR-PROFILE-002, DS-AC-006, D-010 | DSF-TC-PROFILE-001 ★ | — | Not Run |
 | SRS-ASM-001 | MUST | SYS-010 | UR-010 | domain/assessment | SR-WIND/GUST/RAIN/TEMP/VIS/STORM, D-008 | DSF-TC-SAFETY-WIND-001 ★, -GUST-001 ★, -RAIN-001 ★, -RAIN-002 ★, -TEMP-001 ★, -VIS-001 ★, -STORM-001 ★ | AT-007, AT-008 | Not Run |
 | SRS-ASM-002 | MUST | SYS-010 | UR-010 | domain/assessment | SR-AC-001 | DSF-TC-ASM-004, DSF-TC-SAFETY-AC-001 ★ | — | Partial — P02-A unit boundary rules implemented; full SR-AC-001–009 review remains Not Run |
@@ -81,15 +81,15 @@ Every SYS-0nn traces to UR-0nn with the same number (SYS-001→UR-001 … SYS-01
 | SRS-ASM-004 | MUST | SYS-010 | UR-010 | domain/assessment; features/assessment | SR-WIN-003 | DSF-TC-ASM-001 | — | Not Run |
 | SRS-ASM-005 | MUST | SYS-SAF-004 | Constraint | domain/assessment | SR-PRIORITY-001, SR-DATA-002 | DSF-TC-SAFETY-DATA-001 ★ | — | Not Run |
 | SRS-ASM-006 | MUST | SYS-SAF-002 | Constraint | domain/assessment | SR-PRIORITY-002, D-006 | DSF-TC-SAFETY-DATA-001 ★, DSF-TC-DATA-004 ★ | AT-009 | Not Run |
-| SRS-ASM-007 | MUST | SYS-010 | UR-010 | domain/assessment | — | DSF-TC-ASM-002 | AT-018 | Not Run |
+| SRS-ASM-007 | MUST | SYS-010 | UR-010 | domain/assessment | — | DSF-TC-ASM-002 | AT-018 | Pass — unit |
 | SRS-ASM-008 | MUST | SYS-015 | UR-015 | features/assessment | SR-AC-008 | DSF-TC-ASM-003 ★ | — | Not Run |
 | SRS-ASM-009 | MUST | SYS-015 | UR-015 | features/assessment | SR-AC-008 | DSF-TC-ASM-003 ★ | AT-017 | Not Run |
-| SRS-ASM-010 | MUST | SYS-010 | UR-010 | domain/assessment | SAFETY_RULES version | DSF-TC-ASM-004 | — | Not Run |
-| SRS-WIN-001 | MUST | SYS-008 | UR-008 | domain/assessment | SR-WIN-001 | DSF-TC-WINDOW-001 ★ | — | Not Run |
-| SRS-WIN-002 | MUST | SYS-008 | UR-008 | domain/assessment | D-003, D-009 | DSF-TC-WINDOW-002 ★ | AT-012 | Not Run |
-| SRS-WIN-003 | MUST | SYS-008 | UR-008 | domain/assessment; features/assessment | SR-WIN-003 | DSF-TC-WINDOW-002 ★ | — | Not Run |
-| SRS-WIN-004 | MUST | SYS-008 | UR-008 | features/assessment | D-003 | DSF-TC-WINDOW-002 ★ | AT-013 | Not Run |
-| SRS-WIN-005 | MUST | SYS-SAF-002 | Constraint | domain/assessment | SR-WIN-*, SR-DATA-001, D-004 | DSF-TC-WINDOW-001 ★ | — | Not Run |
+| SRS-ASM-010 | MUST | SYS-010 | UR-010 | domain/assessment | SAFETY_RULES version | DSF-TC-ASM-004 | — | Pass — unit version |
+| SRS-WIN-001 | MUST | SYS-008 | UR-008 | domain/assessment | SR-WIN-001 | DSF-TC-WINDOW-001 ★ | — | Pass — unit |
+| SRS-WIN-002 | MUST | SYS-008 | UR-008 | domain/assessment | D-003, D-009 | DSF-TC-WINDOW-002 ★ | AT-012 | Pass — unit; component half Not Run — Phase 03 |
+| SRS-WIN-003 | MUST | SYS-008 | UR-008 | domain/assessment; features/assessment | SR-WIN-003 | DSF-TC-WINDOW-002 ★ | — | Pass — unit; component half Not Run — Phase 03 |
+| SRS-WIN-004 | MUST | SYS-008 | UR-008 | features/assessment | D-003 | DSF-TC-WINDOW-002 ★ | AT-013 | Pass — unit; component half Not Run — Phase 03 |
+| SRS-WIN-005 | MUST | SYS-SAF-002 | Constraint | domain/assessment | SR-WIN-*, SR-DATA-001, D-004 | DSF-TC-WINDOW-001 ★ | — | Pass — unit |
 | SRS-WIN-006 | MUST | SYS-SAF-006 | Constraint | features/assessment | Proposed forecast/hourly copy in SAFETY_RULES Appendix A | DSF-TC-FCT-004 ★ | — | Not Run |
 | SRS-UI-001 | MUST | SYS-011 | UR-011 | presentation | — | DSF-TC-UI-001 | — | Not Run |
 | SRS-UI-002 | MUST | SYS-NF-007 | Constraint | presentation | URS §6 (30-second target) | DSF-TC-UI-002 | — | Not Run |
@@ -142,7 +142,7 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-WEA-002 | Unit + component | SRS-WEA-003 | Sunrise/sunset shown in location local time; missing values labelled unavailable. | Not Run |
 | DSF-TC-WEA-003 | Component | SRS-WEA-005, -006 | Source (Open-Meteo, with attribution) and last successful retrieval time always visible. | Not Run |
 | DSF-TC-WEA-004 | E2E | SRS-WEA-008 | Manual refresh refetches and updates retrieval time; failure keeps last valid data, labelled. | Not Run |
-| DSF-TC-FCT-001 | Integration + unit | SRS-FCT-001, -005; AT-004; D-012 | 73 slots from floorHour(now) to floorHour(now)+72 h inclusive, tested at on-the-hour and mid-hour `now`, across a DST change; any missing slot → incomplete; extra slots ignored; elapsed slots expired. | Not Run |
+| DSF-TC-FCT-001 | Integration + unit | SRS-FCT-001, -005; AT-004; D-012 | 73 slots from floorHour(now) to floorHour(now)+72 h inclusive, tested at on-the-hour and mid-hour `now`, across a DST change; any missing slot → incomplete; extra slots ignored; elapsed slots expired. | Pass — unit; integration half Not Run — Phase 03 |
 | DSF-TC-FCT-002 | Component + E2E | SRS-FCT-002, -003, SRS-WND-007; AT-005 | Selecting an hour updates weather, wind-by-height and assessment for that hour. | Not Run |
 | DSF-TC-FCT-003 | Unit + E2E | SRS-FCT-004, SRS-LOC-007; AT-020 | Times shown in the selected location's zone (not browser zone), including DST skipped/repeated hours. | Not Run |
 | DSF-TC-FCT-004 ★ | Component + review | SRS-FCT-006, SRS-WIN-006 | Forecast limitations and "hourly suitability ≠ guaranteed continuous conditions" stated wherever windows/forecast are shown. | Not Run |
@@ -151,12 +151,12 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-WND-003 ★ | Component + review | SRS-WND-008 | No height is presented as authorised; 180 m labelled above the 120 m Open-category limit and not selectable for assessment. | Not Run |
 | DSF-TC-PROFILE-001 ★ | Unit + component | SRS-DRN-003, -007; DS-AC-006 | Manufacturer facts (with source URL/date), product defaults and user limits shown and stored separately; no inferred gust rating or water resistance. | Pass — unit facts/limits separation; component half Not Run — Phase 03 |
 | DSF-TC-PROFILE-002 ★ | Unit + component | SRS-DRN-001, -002, -004; SR-PROFILE-001–004 | Neo 2 and Mini 5 Pro profiles load with their official values and sources; invalid/inverted/non-finite/relaxing limits rejected. | Pass — unit profile validation; component half Not Run — Phase 03 |
-| DSF-TC-PROFILE-003 | Unit + E2E | SRS-DRN-005; AT-011 | Tightening a profile limit recalculates all slots and windows. | Not Run |
-| DSF-TC-PROFILE-004 ★ | Unit | SRS-DRN-006 | No/incomplete profile → assessment incomplete ("Select a drone profile"), never Favourable. | Not Run |
+| DSF-TC-PROFILE-003 | Unit + E2E | SRS-DRN-005; AT-011 | Tightening a profile limit recalculates all slots and windows. | Pass — unit; E2E half Not Run — Phase 03 |
+| DSF-TC-PROFILE-004 ★ | Unit | SRS-DRN-006 | No/incomplete profile → assessment incomplete ("Select a drone profile"), never Favourable. | Pass — unit |
 | DSF-TC-ASM-001 | Unit + component | SRS-ASM-004 | Each slot result lists the rule(s) and values that produced it. | Pass — unit reason metadata; component half Not Run — Phase 03 |
-| DSF-TC-ASM-002 | Unit | SRS-ASM-007; AT-018 | Same inputs + rule version → identical output (run twice, deep-equal). | Not Run |
+| DSF-TC-ASM-002 | Unit | SRS-ASM-007; AT-018 | Same inputs + rule version → identical output (run twice, deep-equal). | Pass — unit |
 | DSF-TC-ASM-003 ★ | Component + review | SRS-ASM-008, -009, SYS-SAF-001; AT-017 | Assessment marked "meteorological guidance only" and "airspace restrictions not verified"; no text says safe/approved/legal. | Not Run |
-| DSF-TC-ASM-004 | Unit + review | SRS-ASM-002, -010 | Rule set carries a version identifier matching SAFETY_RULES; it is displayed or retrievable with each result. | Not Run |
+| DSF-TC-ASM-004 | Unit + review | SRS-ASM-002, -010 | Rule set carries a version identifier matching SAFETY_RULES; it is displayed or retrievable with each result. | Pass — unit version; review half Not Run |
 | DSF-TC-SAFETY-WIND-001 ★ | Unit | SR-WIND-001/002, SR-UNIT-001; AT-007 | Boundaries per SAFETY_RULES §9, identical in m/s and km/h. | Pass — unit; component half Not Run — Phase 03 |
 | DSF-TC-SAFETY-GUST-001 ★ | Unit | SR-GUST-001/002 | Boundaries per §9. | Pass — unit |
 | DSF-TC-SAFETY-RAIN-001 ★ | Unit | SR-RAIN-001/003, D-005, D-005b; AT-008 | 0 mm Favourable; any > 0 mm Unfavourable for both MVP profiles; a precipitation weather code with 0 mm does **not** make the slot Unfavourable (D-005b withdrawn); missing ≠ 0. | Pass — unit |
@@ -168,9 +168,9 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-SAFETY-DATA-001 ★ | Unit + integration | SR-DATA-001–006, SR-PRIORITY-001/002, D-006; AT-009 | Missing critical variable → Insufficient data; known Unfavourable stays visible alongside it; precedence Unfavourable > Insufficient > Caution > Favourable. | Pass — unit; integration half Not Run — Phase 03 |
 | DSF-TC-SAFETY-AC-001 ★ | Unit + review | SR-AC-001–009 | All SAFETY_RULES acceptance criteria verified; AC-009 is a review gate. | Not Run |
 | DSF-TC-FRESH-001 ★ | Unit | SR-DATA-004, SR-STALE-001, DS-AC-007, D-004 | Age 30 min Recent; 30 min + 1 s Ageing → ≥ Caution; 120 min Ageing; 120 min + 1 s Stale → Insufficient, no windows. | Pass — unit |
-| DSF-TC-WINDOW-001 ★ | Unit | SR-WIN-001/002, SRS-WIN-001, -005 | Expired, gapped, out-of-coverage, Insufficient or Unfavourable slots never form a window. | Not Run |
-| DSF-TC-WINDOW-002 ★ | Unit + component | SRS-WIN-002–004, D-003, D-009; AT-012, AT-013 | At 10 m, ≥ 2 consecutive Favourable slots → Favourable window with start/end/status. At 80/120 m → Pilot-review window, never Favourable. 1-slot runs → no window. No favourable window → explicit message. | Not Run |
-| DSF-TC-DAY-001 ★ | Unit + E2E | SR-DAY-001–005 | Filter on by default; off changes candidates only; invalid sunrise/timezone → daylight unavailable. | Not Run |
+| DSF-TC-WINDOW-001 ★ | Unit | SR-WIN-001/002, SRS-WIN-001, -005 | Expired, gapped, out-of-coverage, Insufficient or Unfavourable slots never form a window. | Pass — unit |
+| DSF-TC-WINDOW-002 ★ | Unit + component | SRS-WIN-002–004, D-003, D-009; AT-012, AT-013 | At 10 m, ≥ 2 consecutive Favourable slots → Favourable window with start/end/status. At 80/120 m → Pilot-review window, never Favourable. 1-slot runs → no window. No favourable window → explicit message. | Pass — unit; component half Not Run — Phase 03 |
+| DSF-TC-DAY-001 ★ | Unit + E2E | SR-DAY-001–005 | Filter on by default; off changes candidates only; invalid sunrise/timezone → daylight unavailable. | Pass — unit; E2E half Not Run — Phase 03 |
 | DSF-TC-DATA-001 | Unit + integration | DS-AC-001, SRS-DAT-002 | Every record carries provider, retrieval instant, location, timezone, units, coverage. | Pass — P01-B adapter tests; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-001-002_LOC-002_1.md` |
 | DSF-TC-DATA-002 | Unit | DS-AC-002, SRS-DAT-002 | Internal wind in m/s; display-unit change leaves assessment unchanged. | Partial — adapter unit request validated; display half Not Run — Phase 03 |
 | DSF-TC-DATA-003 ★ | Unit + integration | DS-AC-003, SR-DATA-003, SRS-DAT-001, SRS-FCT-005 | Join on exact timestamps only; duplicate/unordered/missing timestamps → incomplete. | Pass — P01-B adapter tests; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-003_1.md` |
@@ -199,21 +199,21 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | AT-001 | SRS-LOC-001, SRS-WEA-001 | DSF-TC-LOC-001, DSF-TC-WEA-001 | Not Run |
 | AT-002 | SRS-LOC-006 | DSF-TC-LOC-001 | Not Run |
 | AT-003 | SRS-LOC-002, -005 | DSF-TC-LOC-002, DSF-TC-LOC-003 | Not Run |
-| AT-004 | SRS-FCT-001 | DSF-TC-FCT-001 | Not Run |
+| AT-004 | SRS-FCT-001 | DSF-TC-FCT-001 | Pass — unit |
 | AT-005 | SRS-FCT-002, -003, SRS-WND-007 | DSF-TC-FCT-002 | Not Run |
 | AT-006 | SRS-WND-001, -002 | DSF-TC-WND-001 | Not Run |
 | AT-007 | SRS-ASM-001 | DSF-TC-SAFETY-WIND-001 | Not Run |
 | AT-008 | SRS-ASM-001 | DSF-TC-SAFETY-RAIN-001 | Not Run |
 | AT-009 | SRS-ASM-006 | DSF-TC-SAFETY-DATA-001 | Not Run |
 | AT-010 | SRS-UI-005, SRS-DAT-004, -005, SRS-NF-003 | DSF-TC-UI-005, DSF-TC-CACHE-001 | Not Run |
-| AT-011 | SRS-DRN-005 | DSF-TC-PROFILE-003 | Not Run |
-| AT-012 | SRS-WIN-002 | DSF-TC-WINDOW-002 | Not Run |
+| AT-011 | SRS-DRN-005 | DSF-TC-PROFILE-003 | Pass — unit |
+| AT-012 | SRS-WIN-002 | DSF-TC-WINDOW-002 | Pass — unit |
 | AT-013 | SRS-WIN-004 | DSF-TC-WINDOW-002 | Not Run |
 | AT-014 | SRS-NF-002 | DSF-TC-NF-002 | Not Run |
 | AT-015 | SRS-NF-002 | DSF-TC-NF-002 | Not Run |
 | AT-016 | SRS-NF-001 | DSF-TC-NF-001 | Not Run |
 | AT-017 | SRS-ASM-009 | DSF-TC-ASM-003 | Not Run |
-| AT-018 | SRS-ASM-007 | DSF-TC-ASM-002 | Not Run |
+| AT-018 | SRS-ASM-007 | DSF-TC-ASM-002 | Pass — unit |
 | AT-019 | SRS-WND-004 | — | N/A (D-002) |
 | AT-020 | SRS-FCT-004, SRS-LOC-007 | DSF-TC-FCT-003 | Not Run |
 
