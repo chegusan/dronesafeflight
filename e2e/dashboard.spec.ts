@@ -5,6 +5,76 @@ import {
   mockForecast,
   setupLocationStub,
 } from "./helpers";
+test("timeline selection, hour detail, profiles, windows, limits and display units", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(1796483869000));
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await expect(
+    page.locator("p", { hasText: "Select a drone profile" }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("list", { name: "Flight windows" })).toBeEmpty();
+  await page.getByLabel("Drone profile").selectOption("dji-neo-2");
+  await expect(
+    page.getByRole("button", { name: "6 Dec 2026 10:00 Favourable" }),
+  ).toBeVisible();
+  const firstSlot = page
+    .locator(".timeline-hour")
+    .filter({ hasText: "Favourable" })
+    .first();
+  await firstSlot.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".timeline-hour[aria-pressed=true]")).toContainText(
+    "Favourable",
+  );
+  await expect(page.getByText("Wind by height")).toBeVisible();
+  await expect(
+    page.getByText("180 m wind shown for information only."),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("Assessment altitude").locator("option"),
+  ).toHaveCount(3);
+  await expect(
+    page.getByText("Favourable window", { exact: false }).first(),
+  ).toBeVisible();
+  await page.getByLabel("Assessment altitude").selectOption("120");
+  await expect(page.getByText("Unknown at 120 m")).toBeVisible();
+  await expect(page.getByText("No favourable window identified")).toBeVisible();
+  await expect(page.getByText(/Pilot review required/).first()).toBeVisible();
+  await page.getByLabel("Sustained wind limit (km/h)").fill("50");
+  await expect(page.getByText(/profile-invalid/).first()).toBeVisible();
+  await expect(
+    page.getByText(/must be finite, positive/).first(),
+  ).toBeVisible();
+  await page.getByLabel("Wind display").selectOption("m/s");
+  const statuses = await page.locator(".timeline-hour").allInnerTexts();
+  await expect(page.locator("body")).not.toContainText(
+    /\b(safe|approved|cleared|authori[sz]ed|legal|waterproof|within limits)\b/i,
+  );
+  expect(statuses.length).toBeGreaterThan(0);
+});
+
+test("DST timeline skips the missing local hour", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(1806149400000));
+  await mockForecast(page, "dst");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await expect(
+    page.getByRole("button", { name: /28 Mar 2027 00:00/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /28 Mar 2027 02:00/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /28 Mar 2027 01:00/ }),
+  ).toHaveCount(0);
+});
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date(1796483869000));
   await mockForecast(page);
@@ -86,10 +156,11 @@ test("retains previous data after refresh fails", async ({ page }) => {
   await page.getByLabel("Search for a place").fill("Cork");
   await page.getByRole("button", { name: "Search for a place" }).click();
   await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
-  await expect(page.getByText("Temperature")).toBeVisible();
+  const current = page.getByRole("region", { name: "Current conditions" });
+  await expect(current.getByText("Temperature")).toBeVisible();
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(page.getByText(/Refresh failed/)).toBeVisible();
-  await expect(page.getByText("Temperature")).toBeVisible();
+  await expect(current.getByText("Temperature")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Weather data by Open-Meteo.com" }),
   ).toBeVisible();
@@ -158,7 +229,9 @@ test("current weather values show units and missing visibility as Unavailable", 
   await page.getByLabel("Search for a place").fill("Cork");
   await page.getByRole("button", { name: "Search for a place" }).click();
   await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
-  const weather = page.locator(".weather-grid");
+  const weather = page
+    .getByRole("region", { name: "Current conditions" })
+    .locator(".weather-grid");
   await expect(weather.getByText("Temperature")).toBeVisible();
   await expect(weather.getByText(/-?\d+(?:\.\d+)? °C/)).toBeVisible();
   await expect(weather.getByText("Wind", { exact: true })).toBeVisible();
@@ -220,11 +293,12 @@ test("refresh makes a second request and retains the successful forecast on HTTP
   await page.getByLabel("Search for a place").fill("Cork");
   await page.getByRole("button", { name: "Search for a place" }).click();
   await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
-  await expect(page.getByText("Temperature")).toBeVisible();
+  const current = page.getByRole("region", { name: "Current conditions" });
+  await expect(current.getByText("Temperature")).toBeVisible();
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect.poll(() => calls).toBe(2);
   await expect(page.getByText(/Refresh failed/)).toBeVisible();
-  await expect(page.getByText("Temperature")).toBeVisible();
+  await expect(current.getByText("Temperature")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Weather data by Open-Meteo.com" }),
   ).toBeVisible();
@@ -370,7 +444,8 @@ test("does not show the previous place forecast after a new place request fails"
   await page.getByLabel("Search for a place").fill("Ireland");
   await page.getByRole("button", { name: "Search for a place" }).click();
   await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
-  await expect(page.getByText("0.0 °C", { exact: true })).toBeVisible();
+  const current = page.getByRole("region", { name: "Current conditions" });
+  await expect(current.getByText("0.0 °C", { exact: true })).toBeVisible();
   await page.getByLabel("Search for a place").fill("Georgia");
   await page.getByRole("button", { name: "Search for a place" }).click();
   await page
@@ -381,7 +456,7 @@ test("does not show the previous place forecast after a new place request fails"
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByText("0.0 °C", { exact: true })).toBeVisible();
+  await expect(current.getByText("0.0 °C", { exact: true })).toBeVisible();
   await expect(
     page.getByText(/Selected: Cork, Munster, Ireland/),
   ).toBeVisible();
@@ -458,12 +533,13 @@ test("ignores a slow earlier forecast after a newer place succeeds", async ({
   await expect(
     page.getByText(/Selected: Cork, Georgia, United States/),
   ).toBeVisible();
-  await expect(page.getByText("15.0 °C", { exact: true })).toBeVisible();
+  const current = page.getByRole("region", { name: "Current conditions" });
+  await expect(current.getByText("15.0 °C", { exact: true })).toBeVisible();
   releaseEarlier?.();
   await expect(page.getByText(/Selected: Cork, Munster, Ireland/)).toHaveCount(
     0,
   );
-  await expect(page.getByText("15.0 °C", { exact: true })).toBeVisible();
+  await expect(current.getByText("15.0 °C", { exact: true })).toBeVisible();
 });
 
 test("geolocation success selects the returned coordinates as the place", async ({
@@ -482,5 +558,9 @@ test("geolocation success selects the returned coordinates as the place", async 
   await page.getByRole("button", { name: "Use my location" }).click();
   await expect(page.getByText(/Selected: 51\.50, -0\.12/)).toBeVisible();
   await expect.poll(() => requestUrl).toContain("latitude=51.5");
-  await expect(page.getByText("0.0 °C", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Current conditions" })
+      .getByText("0.0 °C", { exact: true }),
+  ).toBeVisible();
 });

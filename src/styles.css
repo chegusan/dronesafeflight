@@ -125,3 +125,69 @@ footer {
     flex-direction: column;
   }
 }
+.timeline-section {
+  min-width: 0;
+}
+.timeline {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.5rem 0 1rem;
+  scroll-snap-type: x proximity;
+}
+.timeline-hour {
+  display: grid;
+  flex: 0 0 5.2rem;
+  min-height: 5rem;
+  align-content: center;
+  gap: 0.2rem;
+  border: 1px solid #9aabb5;
+  border-radius: 0.25rem;
+  background: #f7fafb;
+  color: #14324a;
+  scroll-snap-align: start;
+}
+.timeline-hour[aria-pressed="true"] {
+  outline: 3px solid #a3326b;
+  outline-offset: 1px;
+}
+.timeline-hour:disabled {
+  opacity: 0.6;
+}
+.timeline-hour small {
+  font-size: 0.72rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+th,
+td {
+  padding: 0.45rem;
+  border-bottom: 1px solid #b7c5cc;
+  text-align: left;
+  vertical-align: top;
+}
+label {
+  margin: 0.45rem;
+}
+input,
+select,
+button {
+  font: inherit;
+}
+.panel section {
+  border-top: 1px solid #c1cdd2;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+}
+@media (max-width: 600px) {
+  .shell {
+    padding-inline: 0.75rem;
+  }
+  .weather-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

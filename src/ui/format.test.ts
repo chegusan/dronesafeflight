@@ -51,7 +51,7 @@ describe("display formatting", () => {
   });
   it("keeps forbidden wording out of every exported copy string", () => {
     const forbidden =
-      /\b(safe|approved|cleared|authori[sz]ed|legal|waterproof)\b/i;
+      /\b(safe|approved|cleared|authori[sz]ed|legal|waterproof|within limits)\b/i;
     expect(
       [
         ...values(copy),

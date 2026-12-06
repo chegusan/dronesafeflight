@@ -2,12 +2,24 @@ import { useEffect, useRef, useState } from "react";
 import { fetchForecast } from "./adapters/openmeteo/forecast";
 import type { ProviderError } from "./adapters/openmeteo/errors";
 import type { Assessment } from "./domain/assessment/types";
+import type { AltitudeM } from "./domain/assessment/types";
+import { DEFAULT_LIMITS } from "./domain/assessment/limits";
+import {
+  BUILT_IN_PROFILES,
+  validateProfile,
+  type DroneProfile,
+  type UserLimits,
+} from "./domain/drone/profiles";
 import { assessForecast } from "./domain/assessment/assess";
 import type { Forecast } from "./domain/weather/types";
 import type { Location } from "./domain/location/types";
 import { copy } from "./ui/copy";
 import { localDate, localTime, temperatureText, windText } from "./ui/format";
 import LocationPanel from "./ui/LocationPanel";
+import Timeline from "./ui/Timeline";
+import HourDetail from "./ui/HourDetail";
+import WindowsPanel from "./ui/WindowsPanel";
+import ProfilePanel from "./ui/ProfilePanel";
 type LoadedForecast = { place: Location; forecast: Forecast };
 function errorText(error: ProviderError) {
   return copy.errors[error.kind];
@@ -27,6 +39,10 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(0);
   const [unit, setUnit] = useState<"km/h" | "m/s">("km/h");
+  const [profile, setProfile] = useState<DroneProfile | null>(null);
+  const [altitude, setAltitude] = useState<AltitudeM>(10);
+  const [daylight, setDaylight] = useState(true);
+  const [selectedHour, setSelectedHour] = useState<number | null>(null);
   const forecastRequest = useRef(0);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
@@ -58,11 +74,25 @@ export default function App() {
   const assessment: Assessment | null = forecast
     ? assessForecast(forecast, {
         now,
-        altitudeM: 10,
-        profile: null,
-        daylightFilter: true,
+        altitudeM: altitude,
+        profile,
+        daylightFilter: daylight,
       })
     : null;
+  const activeInvalid =
+    assessment?.slots.some(({ reasons }) =>
+      reasons.some(({ code }) => code === "profile-invalid"),
+    ) ?? false;
+  const activeProfileProblemTexts = profile
+    ? validateProfile(profile)
+    : { ok: true as const };
+  const profileProblems = activeInvalid
+    ? activeProfileProblemTexts.ok
+      ? ["Profile limits are invalid."]
+      : activeProfileProblemTexts.problems
+    : [];
+  const activeProfileInvalid = activeInvalid;
+  const activeHour = selectedHour ?? assessment?.slots[0]?.time ?? null;
   const current = forecast?.current;
   const locationCoordinates = location
     ? copy.coordinatePlace(location.latitude, location.longitude)
@@ -88,29 +118,57 @@ export default function App() {
       </p>
       {forecast && (
         <>
-          <section className="panel">
-            <div className="section-head">
-              <div>
-                <h2>
-                  {location?.name} {copy.forecastHeading}
-                </h2>
-                <p>{copy.guidance}</p>
-              </div>
-              <button
-                onClick={() => location && void load(location, true)}
-                disabled={busy}
-              >
-                {copy.refresh}
-              </button>
-            </div>
-            {refreshError && (
-              <p role="status">{copy.refreshError(refreshError)}</p>
-            )}
-            {assessment?.coverage.complete === false && (
-              <p role="status">
-                {copy.forecastIncomplete(assessment.coverage.missing.length)}
-              </p>
-            )}
+          <label className="unit-label">
+            {copy.windDisplay}{" "}
+            <select
+              aria-label={copy.windDisplay}
+              value={unit}
+              onChange={(event) =>
+                setUnit(
+                  event.target.value === copy.unitMps
+                    ? copy.unitMps
+                    : copy.unitKmh,
+                )
+              }
+            >
+              <option>{copy.unitKmh}</option>
+              <option>{copy.unitMps}</option>
+            </select>
+          </label>
+          <ProfilePanel
+            profiles={BUILT_IN_PROFILES}
+            profile={profile}
+            onProfile={(next) => {
+              setProfile(next);
+              setSelectedHour(null);
+            }}
+            altitude={altitude}
+            onAltitude={setAltitude}
+            daylight={daylight}
+            onDaylight={setDaylight}
+            onLimits={(userLimits: UserLimits) => {
+              if (!profile) return;
+              const nextProfile = { ...profile, userLimits };
+              const probe = forecast
+                ? assessForecast(forecast, {
+                    now,
+                    altitudeM: altitude,
+                    profile: nextProfile,
+                    daylightFilter: daylight,
+                  })
+                : null;
+              setProfile(nextProfile);
+              if (
+                probe?.slots.some(({ reasons }) =>
+                  reasons.some(({ code }) => code === "profile-invalid"),
+                )
+              )
+                setMessage(copy.profileInvalid);
+            }}
+            defaults={DEFAULT_LIMITS}
+          />
+          <section aria-label="Current conditions" className="panel">
+            <h2>Current conditions</h2>
             <div className="weather-grid">
               <div>
                 <span>{copy.temperature}</span>
@@ -145,29 +203,33 @@ export default function App() {
                 </strong>
               </div>
             </div>
-            <label className="unit-label">
-              {copy.windDisplay}{" "}
-              <select
-                value={unit}
-                onChange={(event) =>
-                  setUnit(
-                    event.target.value === copy.unitMps
-                      ? copy.unitMps
-                      : copy.unitKmh,
-                  )
-                }
+          </section>
+          <section className="panel">
+            <div className="section-head">
+              <div>
+                <h2>
+                  {location?.name} {copy.forecastHeading}
+                </h2>
+                <p>{copy.guidance}</p>
+              </div>
+              <button
+                onClick={() => location && void load(location, true)}
+                disabled={busy}
               >
-                <option>{copy.unitKmh}</option>
-                <option>{copy.unitMps}</option>
-              </select>
-            </label>
+                {copy.refresh}
+              </button>
+            </div>
+            {refreshError && (
+              <p role="status">{copy.refreshError(refreshError)}</p>
+            )}
+            {assessment?.coverage.complete === false && (
+              <p role="status">
+                {copy.forecastIncomplete(assessment.coverage.missing.length)}
+              </p>
+            )}
           </section>
           <section className="panel">
             <h2>{copy.assessment}</h2>
-            <p>{copy.selectProfile}</p>
-            <p>{copy.forecastLimitations}</p>
-            <p>{copy.hourly}</p>
-            <p>{copy.guidance}</p>
             <p>
               {copy.forecastAge}:{" "}
               {assessment?.freshness.band === "recent" ||
@@ -177,6 +239,39 @@ export default function App() {
                 : copy.freshnessUnavailable}
             </p>
           </section>
+          {assessment && (
+            <>
+              {!profile && <p>{copy.selectProfile}</p>}
+              <p>{copy.forecastLimitations}</p>
+              <Timeline
+                assessment={assessment}
+                timezone={forecast.timezone}
+                selected={activeHour}
+                onSelect={setSelectedHour}
+              />
+              <HourDetail
+                forecast={forecast}
+                assessment={assessment}
+                selected={activeHour}
+                unit={unit}
+              />
+              {activeProfileInvalid && (
+                <div role="alert">
+                  <p>{copy.profileInvalid}</p>
+                  <ul>
+                    {profileProblems.map((problem) => (
+                      <li key={problem}>{problem}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <WindowsPanel
+                assessment={assessment}
+                timezone={forecast.timezone}
+                profileSelected={profile !== null}
+              />
+            </>
+          )}
         </>
       )}
       <footer>

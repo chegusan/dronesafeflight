@@ -13,6 +13,9 @@ export function localDate(time: number, timezone: string): string {
     dateStyle: "medium",
   }).format(time);
 }
+export function localHourLabel(time: number, timezone: string): string {
+  return `${localDate(time, timezone)} ${localTime(time, timezone)}`;
+}
 export function windText(mps: number, unit: "km/h" | "m/s" = "km/h"): string {
   const kmh = Math.round(mps * 3.6);
   return unit === "m/s"
