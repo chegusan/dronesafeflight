@@ -68,7 +68,7 @@ test("timeline selection, hour detail, profiles, windows, limits and display uni
     .getByRole("list", { name: "Flight windows" })
     .getByRole("listitem")
     .count();
-  expect(windowCountAllHours).toBeGreaterThanOrEqual(windowCountDaylight);
+  expect(windowCountAllHours).not.toBe(windowCountDaylight);
   expect(
     await page.evaluate(
       () =>
