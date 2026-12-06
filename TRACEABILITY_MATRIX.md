@@ -136,7 +136,7 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | Test ID | Type | Verifies | Expected result | Status |
 |---|---|---|---|---|
 | DSF-TC-LOC-001 | E2E + manual | SRS-LOC-001, -006; AT-001, AT-002 | Location requested only after a user action and permission; on deny/unavailable, manual search still works. | Not Run |
-| DSF-TC-LOC-002 | Integration + component | SRS-LOC-002–004; AT-003 | Search returns results; same-name places are distinguished by region/country; the selected place is always displayed. Empty results handled. | Not Run |
+| DSF-TC-LOC-002 | Integration + component | SRS-LOC-002–004; AT-003 | Search returns results; same-name places are distinguished by region/country; the selected place is always displayed. Empty results handled. | Partial — adapter half Pass; component half Not Run — Phase 03 |
 | DSF-TC-LOC-003 | Integration + E2E | SRS-LOC-005, -007 | Changing location refetches; forecast is tagged with that location and its IANA timezone. | Not Run |
 | DSF-TC-WEA-001 | Integration + component | SRS-WEA-001, -002, -004 | Current conditions from the provider's current block are shown with units; unavailable fields are labelled, not zero. | Not Run |
 | DSF-TC-WEA-002 | Unit + component | SRS-WEA-003 | Sunrise/sunset shown in location local time; missing values labelled unavailable. | Not Run |
@@ -171,12 +171,12 @@ Recommendation (owner choice, not required): add SRS children for these in a fut
 | DSF-TC-WINDOW-001 ★ | Unit | SR-WIN-001/002, SRS-WIN-001, -005 | Expired, gapped, out-of-coverage, Insufficient or Unfavourable slots never form a window. | Not Run |
 | DSF-TC-WINDOW-002 ★ | Unit + component | SRS-WIN-002–004, D-003, D-009; AT-012, AT-013 | At 10 m, ≥ 2 consecutive Favourable slots → Favourable window with start/end/status. At 80/120 m → Pilot-review window, never Favourable. 1-slot runs → no window. No favourable window → explicit message. | Not Run |
 | DSF-TC-DAY-001 ★ | Unit + E2E | SR-DAY-001–005 | Filter on by default; off changes candidates only; invalid sunrise/timezone → daylight unavailable. | Not Run |
-| DSF-TC-DATA-001 | Unit + integration | DS-AC-001, SRS-DAT-002 | Every record carries provider, retrieval instant, location, timezone, units, coverage. | Not Run |
-| DSF-TC-DATA-002 | Unit | DS-AC-002, SRS-DAT-002 | Internal wind in m/s; display-unit change leaves assessment unchanged. | Not Run |
-| DSF-TC-DATA-003 ★ | Unit + integration | DS-AC-003, SR-DATA-003, SRS-DAT-001, SRS-FCT-005 | Join on exact timestamps only; duplicate/unordered/missing timestamps → incomplete. | Not Run |
-| DSF-TC-DATA-004 ★ | Unit + component | DS-AC-004, SRS-WEA-007, SRS-ASM-006, SRS-DAT-001 | Null/malformed/non-finite distinguishable from 0; critical ones prevent Favourable. | Not Run |
+| DSF-TC-DATA-001 | Unit + integration | DS-AC-001, SRS-DAT-002 | Every record carries provider, retrieval instant, location, timezone, units, coverage. | Pass — P01-B adapter tests; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-001-002_LOC-002_1.md` |
+| DSF-TC-DATA-002 | Unit | DS-AC-002, SRS-DAT-002 | Internal wind in m/s; display-unit change leaves assessment unchanged. | Partial — adapter unit request validated; display half Not Run — Phase 03 |
+| DSF-TC-DATA-003 ★ | Unit + integration | DS-AC-003, SR-DATA-003, SRS-DAT-001, SRS-FCT-005 | Join on exact timestamps only; duplicate/unordered/missing timestamps → incomplete. | Pass — P01-B adapter tests; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-003_1.md` |
+| DSF-TC-DATA-004 ★ | Unit + component | DS-AC-004, SRS-WEA-007, SRS-ASM-006, SRS-DAT-001 | Null/malformed/non-finite distinguishable from 0; critical ones prevent Favourable. | Pass — P01-B adapter representation tests; assessment effect deferred to Phase 02; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-004_1.md` |
 | DSF-TC-CACHE-001 ★ | Integration + E2E | DS-AC-008, SR-DATA-005, SRS-DAT-005, D-011; AT-010 | Invalid refresh never replaces last valid in-memory forecast; retained data labelled with age; never called live. | Not Run |
-| DSF-TC-READINESS-001 | Manual + review | DS-AC-009 | D-012 coverage contract implemented, variable/null contract, browser-origin CORS evidence, Open-Meteo terms/attribution reviewed. | Partial — browser CORS + terms evidence (P01-A); adapter contract pending P01-B |
+| DSF-TC-READINESS-001 | Manual + review | DS-AC-009 | D-012 coverage contract implemented, variable/null contract, browser-origin CORS evidence, Open-Meteo terms/attribution reviewed. | Pass — P01-A browser evidence plus P01-B adapter contract; see `TEST_EVIDENCE/2026-12-06_DSF-TC-DATA-001-002_LOC-002_1.md` |
 | DSF-TC-DAT-001 | E2E | SRS-DAT-006, -007 (SHOULD) | Last location, profile, units, daylight setting restored after reload; nothing else stored. | Not Run |
 | DSF-TC-UI-001 | Manual + E2E | SRS-UI-001, -006 | Layout usable at phone and desktop widths; touch, mouse and keyboard navigation of forecast hours. | Not Run |
 | DSF-TC-UI-002 | Manual review | SRS-UI-002; URS §6 | Location, current conditions, status and next window visible on the primary screen without navigation. | Not Run |

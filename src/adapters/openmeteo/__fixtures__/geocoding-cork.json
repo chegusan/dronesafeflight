@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "id": 2965140,
+      "name": "Cork",
+      "latitude": 51.89797,
+      "longitude": -8.47061,
+      "elevation": 10,
+      "timezone": "Europe/Dublin",
+      "country": "Ireland",
+      "country_code": "IE",
+      "admin1": "Munster"
+    },
+    {
+      "id": 4189516,
+      "name": "Cork",
+      "latitude": 33.21679,
+      "longitude": -83.86324,
+      "elevation": 168,
+      "timezone": "America/New_York",
+      "country": "United States",
+      "country_code": "US",
+      "admin1": "Georgia"
+    },
+    {
+      "id": 4288687,
+      "name": "Cork",
+      "latitude": 37.03756,
+      "longitude": -85.5833,
+      "elevation": 288,
+      "timezone": "America/Chicago",
+      "country": "United States",
+      "country_code": "US",
+      "admin1": "Kentucky"
+    }
+  ]
+}
