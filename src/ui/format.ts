@@ -19,6 +19,9 @@ export function windText(mps: number, unit: "km/h" | "m/s" = "km/h"): string {
     ? `${mps.toFixed(1)} m/s`
     : `${mps.toFixed(1)} m/s (${kmh} km/h)`;
 }
+export function temperatureText(celsius: number): string {
+  return `${celsius.toFixed(1)} °C`;
+}
 export const reasonCopy: Record<ReasonCode, string> = {
   wind: "Sustained wind",
   "gust-10m": "10 m surface gust",

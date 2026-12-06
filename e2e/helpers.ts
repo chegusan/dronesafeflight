@@ -7,7 +7,7 @@ export type ForecastVariant = "default" | "dst" | "favourable";
 function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function forecastBody(variant: ForecastVariant): JsonObject {
+export function forecastJson(variant: ForecastVariant = "default"): JsonObject {
   const source: unknown = variant === "dst" ? dstFixture : corkFixture;
   if (!isObject(source)) throw new Error("Forecast fixture must be an object");
   const body: JsonObject = structuredClone(source);
@@ -34,7 +34,7 @@ function forecastBody(variant: ForecastVariant): JsonObject {
   return body;
 }
 export function forecastWithoutVisibility(): JsonObject {
-  const body = forecastBody("default");
+  const body = forecastJson("default");
   const current = body.current;
   if (!isObject(current)) throw new Error("Fixture current data is missing");
   Reflect.deleteProperty(current, "visibility");
@@ -44,7 +44,7 @@ export async function mockForecast(
   page: Page,
   variant: ForecastVariant = "default",
 ) {
-  const body = forecastBody(variant);
+  const body = forecastJson(variant);
   await page.route("https://api.open-meteo.com/v1/forecast**", (route) =>
     route.fulfill({ json: body }),
   );
@@ -53,23 +53,48 @@ export async function mockForecast(
     (route) => route.fulfill({ json: geocodingFixture }),
   );
 }
-export async function setupLocationStub(page: Page) {
-  await page.addInitScript(() => {
+export async function setupLocationStub(
+  page: Page,
+  outcome: "denied" | "success" = "denied",
+) {
+  await page.addInitScript((stubOutcome) => {
     let calls = 0;
-    Object.defineProperty(window, "geoCalls", { value: 0, writable: true });
+    Object.defineProperty(window, "geoCalls", {
+      value: 0,
+      writable: true,
+      configurable: true,
+    });
     Object.defineProperty(navigator.geolocation, "getCurrentPosition", {
+      configurable: true,
       value: (_success: PositionCallback, error?: PositionErrorCallback) => {
         calls += 1;
         Reflect.set(window, "geoCalls", calls);
-        error?.(
-          Object.assign(new Error("denied"), {
-            code: 1 as const,
-            PERMISSION_DENIED: 1 as const,
-            POSITION_UNAVAILABLE: 2 as const,
-            TIMEOUT: 3 as const,
-          }),
-        );
+        if (stubOutcome === "success") {
+          const position: GeolocationPosition = {
+            coords: {
+              latitude: 51.5,
+              longitude: -0.12,
+              accuracy: 10,
+              altitude: null,
+              altitudeAccuracy: null,
+              heading: null,
+              speed: null,
+              toJSON: () => ({}),
+            },
+            timestamp: Date.now(),
+            toJSON: () => ({}),
+          };
+          _success(position);
+          return;
+        }
+        error?.({
+          code: 1,
+          message: "denied",
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        });
       },
     });
-  });
+  }, outcome);
 }

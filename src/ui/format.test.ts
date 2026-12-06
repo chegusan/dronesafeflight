@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ReasonCode } from "../domain/assessment/types";
 import { copy } from "./copy";
-import { reasonCopy, localTime, reasonText, windText } from "./format";
+import {
+  localTime,
+  reasonCopy,
+  reasonText,
+  temperatureText,
+  windText,
+} from "./format";
 const reasons = [
   "wind",
   "gust-10m",
@@ -24,7 +30,7 @@ const values = (value: unknown): string[] =>
   typeof value === "string"
     ? [value]
     : typeof value === "function"
-      ? [String(value("x"))]
+      ? []
       : typeof value === "object" && value !== null
         ? Object.values(value).flatMap(values)
         : [];
@@ -35,6 +41,8 @@ describe("display formatting", () => {
   });
   it("shows wind with its display units", () =>
     expect(windText(20 / 3.6)).toBe("5.6 m/s (20 km/h)"));
+  it("rounds temperatures for display", () =>
+    expect(temperatureText(12.26)).toBe("12.3 °C"));
   it("describes all reason codes", () => {
     for (const code of reasons)
       expect(reasonText({ code, status: "caution" }, 120)).toBeTruthy();
@@ -43,6 +51,15 @@ describe("display formatting", () => {
   it("keeps forbidden wording out of every exported copy string", () => {
     const forbidden =
       /\b(safe|approved|cleared|authori[sz]ed|legal|waterproof)\b/i;
-    expect(values(copy).filter((entry) => forbidden.test(entry))).toEqual([]);
+    expect(
+      [
+        ...values(copy),
+        ...values(reasonCopy),
+        copy.noPlaces("sample"),
+        copy.forecastIncomplete(3),
+        copy.coordinatePlace(51, -8),
+        copy.refreshError("HTTP response error"),
+      ].filter((entry) => forbidden.test(entry)),
+    ).toEqual([]);
   });
 });

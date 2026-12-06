@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchForecast } from "./adapters/openmeteo/forecast";
 import type { ProviderError } from "./adapters/openmeteo/errors";
 import type { Assessment } from "./domain/assessment/types";
@@ -6,39 +6,59 @@ import { assessForecast } from "./domain/assessment/assess";
 import type { Forecast } from "./domain/weather/types";
 import type { Location } from "./domain/location/types";
 import { copy } from "./ui/copy";
-import { localDate, localTime, windText } from "./ui/format";
+import { localDate, localTime, temperatureText, windText } from "./ui/format";
 import LocationPanel from "./ui/LocationPanel";
+type LoadedForecast = { place: Location; forecast: Forecast };
 function errorText(error: ProviderError) {
   return copy.errors[error.kind];
 }
+function samePlace(first: Location | undefined, second: Location): boolean {
+  return (
+    first !== undefined &&
+    first.latitude === second.latitude &&
+    first.longitude === second.longitude
+  );
+}
 export default function App() {
   const [location, setLocation] = useState<Location | null>(null);
-  const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [loaded, setLoaded] = useState<LoadedForecast | null>(null);
   const [message, setMessage] = useState("");
   const [refreshError, setRefreshError] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(0);
   const [unit, setUnit] = useState<"km/h" | "m/s">("km/h");
+  const forecastRequest = useRef(0);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
     return () => window.clearInterval(timer);
   }, []);
-  async function load(place: Location) {
+  async function load(place: Location, refreshing = false) {
+    const requestId = ++forecastRequest.current;
     setLocation(place);
     setBusy(true);
     setMessage(copy.loading);
     setRefreshError("");
+    if (!refreshing) {
+      setLoaded((current) =>
+        current && samePlace(current.place, place) ? current : null,
+      );
+    }
     const result = await fetchForecast(place);
+    if (requestId !== forecastRequest.current) return;
     setBusy(false);
     if (result.ok) {
       setNow(Date.now());
-      setForecast(result.value);
+      setLoaded({ place, forecast: result.value });
       setMessage("");
     } else {
       setMessage(errorText(result.error));
-      if (forecast) setRefreshError(errorText(result.error));
+      if (refreshing) setRefreshError(errorText(result.error));
     }
   }
+  const forecast =
+    loaded && location && samePlace(loaded.place, location)
+      ? loaded.forecast
+      : null;
   const assessment: Assessment | null = forecast
     ? assessForecast(forecast, {
         now,
@@ -48,20 +68,22 @@ export default function App() {
       })
     : null;
   const current = forecast?.current;
+  const locationCoordinates = location
+    ? copy.coordinatePlace(location.latitude, location.longitude)
+    : "";
   return (
     <main className="shell">
       <header>
-        <p className="kicker">VFR · METEOROLOGY</p>
         <h1>{copy.title}</h1>
         <p className="guidance">{copy.guidance}</p>
       </header>
       <LocationPanel onSelect={(place) => void load(place)} />
       {location && (
         <p className="selected">
-          Selected: {location.name}
+          {copy.selected} {location.name}
           {location.admin1 ? `, ${location.admin1}` : ""}
-          {location.country ? `, ${location.country}` : ""} ·{" "}
-          {location.latitude.toFixed(2)}, {location.longitude.toFixed(2)}
+          {location.country ? `, ${location.country}` : ""}
+          {location.source === "device" ? "" : ` · ${locationCoordinates}`}
           {forecast ? ` · ${forecast.timezone}` : ""}
         </p>
       )}
@@ -73,40 +95,41 @@ export default function App() {
           <section className="panel">
             <div className="section-head">
               <div>
-                <h2>{location?.name} forecast</h2>
+                <h2>
+                  {location?.name} {copy.forecastHeading}
+                </h2>
                 <p>{copy.guidance}</p>
               </div>
-              <button onClick={() => location && void load(location)}>
-                Refresh
+              <button
+                onClick={() => location && void load(location, true)}
+                disabled={busy}
+              >
+                {copy.refresh}
               </button>
             </div>
             {refreshError && (
-              <p role="status">
-                {copy.refreshFailed}: {refreshError}
-              </p>
+              <p role="status">{copy.refreshError(refreshError)}</p>
             )}
             {forecast.coverage.complete === false && (
               <p role="status">
-                Forecast incomplete:{" "}
-                {
+                {copy.forecastIncomplete(
                   forecast.coverage.problems.filter(
                     (problem) => problem.kind === "missing",
-                  ).length
-                }{" "}
-                hours missing
+                  ).length,
+                )}
               </p>
             )}
             <div className="weather-grid">
               <div>
-                <span>Temperature</span>
+                <span>{copy.temperature}</span>
                 <strong>
                   {current?.temperatureC.ok
-                    ? `${current.temperatureC.value} °C`
+                    ? temperatureText(current.temperatureC.value)
                     : copy.unavailable}
                 </strong>
               </div>
               <div>
-                <span>Wind</span>
+                <span>{copy.wind}</span>
                 <strong>
                   {current?.windSpeed10mMps.ok
                     ? windText(current.windSpeed10mMps.value, unit)
@@ -114,7 +137,7 @@ export default function App() {
                 </strong>
               </div>
               <div>
-                <span>Visibility</span>
+                <span>{copy.visibility}</span>
                 <strong>
                   {current?.visibilityM.ok
                     ? `${(current.visibilityM.value / 1000).toFixed(1)} km`
@@ -122,7 +145,7 @@ export default function App() {
                 </strong>
               </div>
               <div>
-                <span>Precipitation</span>
+                <span>{copy.precipitation}</span>
                 <strong>
                   {current?.precipitationMm.ok
                     ? `${current.precipitationMm.value} mm`
@@ -131,43 +154,50 @@ export default function App() {
               </div>
             </div>
             <label className="unit-label">
-              Wind display{" "}
+              {copy.windDisplay}{" "}
               <select
                 value={unit}
                 onChange={(event) =>
-                  setUnit(event.target.value === "m/s" ? "m/s" : "km/h")
+                  setUnit(
+                    event.target.value === copy.unitMps
+                      ? copy.unitMps
+                      : copy.unitKmh,
+                  )
                 }
               >
-                <option>km/h</option>
-                <option>m/s</option>
+                <option>{copy.unitKmh}</option>
+                <option>{copy.unitMps}</option>
               </select>
             </label>
           </section>
           <section className="panel">
-            <h2>Assessment</h2>
-            <p>Select a drone profile</p>
+            <h2>{copy.assessment}</h2>
+            <p>{copy.selectProfile}</p>
             <p>{copy.forecastLimitations}</p>
             <p>{copy.hourly}</p>
             <p>{copy.guidance}</p>
             <p>
+              {copy.forecastAge}:{" "}
               {assessment?.freshness.band === "recent" ||
               assessment?.freshness.band === "ageing" ||
               assessment?.freshness.band === "stale"
-                ? `${localDate(forecast.retrievedAt, forecast.timezone)} ${localTime(forecast.retrievedAt, forecast.timezone)} · ${assessment.freshness.ageMin} min · ${assessment.freshness.band}`
-                : "Forecast freshness unavailable"}
+                ? `${assessment.freshness.ageMin} min · ${copy.freshnessBands[assessment.freshness.band]}`
+                : copy.freshnessUnavailable}
             </p>
           </section>
         </>
       )}
       <footer>
         <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-          Weather data by Open-Meteo.com
+          {copy.attribution}
         </a>{" "}
-        · CC BY 4.0
+        · {copy.license}
         {forecast && (
           <span>
             {" "}
-            · retrieved {localTime(forecast.retrievedAt, forecast.timezone)}
+            · {copy.retrieved}{" "}
+            {localDate(forecast.retrievedAt, forecast.timezone)}{" "}
+            {localTime(forecast.retrievedAt, forecast.timezone)}
           </span>
         )}
       </footer>
