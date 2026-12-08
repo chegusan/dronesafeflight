@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DroneSafeFlight — Cork, Munster, Ireland</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0B3C8C",
+            "background-light": "#f6f7f8",
+            "background-dark": "#101722",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Rubik', 'Public Sans', system-ui, -apple-system, sans-serif;
+      background-color: #E9F0F7;
+      color: #13283A;
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .icon-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Wind roundel rim arrow positioning */
+    .wind-roundel {
+      position: relative;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      color: #13283A;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #C5D3E2;
+    }
+    .wind-arrow-orbit {
+      position: absolute;
+      inset: -4px;
+      pointer-events: none;
+    }
+    .wind-arrow-tip {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 8px solid #13283A;
+    }
+    .wind-arrow-tip-light {
+      border-bottom-color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#E9F0F7] text-[#13283A] antialiased">
+<!-- 1. Sticky Broadcast-Blue Sections Bar -->
+<header class="sticky top-0 z-50 w-full bg-primary text-white">
+<div class="max-w-[1200px] mx-auto px-6 h-16 flex justify-between items-center">
+<a class="flex items-center gap-2.5 min-h-[44px] px-2 -ml-2 rounded hover:bg-[#072A63] transition-colors" href="#forecast">
+<span aria-hidden="true" class="material-symbols-outlined text-[24px] text-white">flight_takeoff</span>
+<span class="font-display text-xl font-bold tracking-tight text-white">DroneSafeFlight</span>
+</a>
+<nav aria-label="Primary sections" class="flex items-center gap-2">
+<a class="min-h-[44px] px-4 flex items-center rounded bg-[#072A63] text-white text-sm font-bold transition-colors" href="#forecast">Forecast</a>
+<a class="min-h-[44px] px-4 flex items-center rounded text-white text-sm font-medium hover:bg-[#072A63] transition-colors" href="#day">Day</a>
+<a class="min-h-[44px] px-4 flex items-center rounded text-white text-sm font-medium hover:bg-[#072A63] transition-colors" href="#windows">Windows</a>
+<a class="min-h-[44px] px-4 flex items-center rounded text-white text-sm font-medium hover:bg-[#072A63] transition-colors" href="#map">Map</a>
+</nav>
+</div>
+</header>
+<!-- 2. Broadcast-Blue Hero Band -->
+<section class="w-full bg-primary text-white pb-8 pt-4" id="forecast">
+<div class="max-w-[1200px] mx-auto px-6">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6">
+<div>
+<h1 class="text-[40px] leading-[1.15] font-bold tracking-tight text-white">Cork, Munster, Ireland</h1>
+<p class="text-sm font-medium text-[#C5D3E2] mt-1">Europe/Dublin</p>
+</div>
+<!-- Search Row -->
+<form class="flex items-center gap-2 w-full lg:w-auto" onsubmit="event.preventDefault();">
+<label class="sr-only" for="place-search">Search for a place</label>
+<input class="min-h-[44px] w-full lg:w-72 px-3.5 rounded bg-white text-[#13283A] placeholder-[#5B6B78] text-sm border border-[#C5D3E2] focus:outline-none focus:ring-2 focus:ring-white" id="place-search" placeholder="Search for a place" type="text"/>
+<button class="min-h-[44px] px-5 rounded bg-[#072A63] hover:bg-[#051F4B] text-white text-sm font-semibold border border-[#3E68B0] transition-colors whitespace-nowrap" type="submit">
+            Search
+          </button>
+<button aria-label="Use my location" class="min-h-[44px] min-w-[44px] px-3 rounded bg-[#072A63] hover:bg-[#051F4B] text-white border border-[#3E68B0] flex items-center justify-center transition-colors" title="Use my location" type="button">
+<span class="material-symbols-outlined text-[20px]">my_location</span>
+</button>
+</form>
+</div>
+<!-- Current Conditions Horizontal Row -->
+<div class="flex flex-wrap items-center gap-8 py-4 border-t border-[#2959A8]">
+<!-- White Wind Roundel -->
+<div class="flex items-center gap-4">
+<div class="wind-roundel w-16 h-16 border-[#C5D3E2]">
+<div class="wind-arrow-orbit" style="transform: rotate(60deg);">
+<div class="wind-arrow-tip wind-arrow-tip-light"></div>
+</div>
+<span class="text-lg font-bold leading-none text-[#13283A]">18</span>
+<span class="text-[11px] font-medium text-[#5B6B78] leading-tight">km/h</span>
+</div>
+<div><div class="text-xs font-medium text-[#C5D3E2]">10 m wind</div></div>
+</div>
+<div class="h-10 w-px bg-[#2959A8] hidden sm:block"></div>
+<div>
+<div class="text-xs font-medium text-[#C5D3E2]">Temperature</div>
+<div class="text-xl font-bold text-white">14 °C</div>
+</div>
+<div class="h-10 w-px bg-[#2959A8] hidden sm:block"></div>
+<div>
+<div class="text-xs font-medium text-[#C5D3E2]">Visibility</div>
+<div class="text-xl font-bold text-white">10.0 km</div>
+</div>
+<div class="h-10 w-px bg-[#2959A8] hidden sm:block"></div>
+<div>
+<div class="text-xs font-medium text-[#C5D3E2]">Precipitation</div>
+<div class="text-xl font-bold text-white">0 mm</div>
+</div>
+</div>
+<!-- Notice Line -->
+<p class="text-xs font-medium text-[#C5D3E2] pt-2">
+        Meteorological guidance only — airspace restrictions not verified
+      </p>
+</div>
+</section>
+<!-- 3. Pale Sky Config Bar -->
+<section class="w-full bg-[#E9F0FA] border-b border-[#C5D3E2]">
+<div class="max-w-[1200px] mx-auto px-6 py-4">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<!-- Drone Profile Select -->
+<div class="flex items-center gap-3">
+<label class="text-sm font-semibold text-[#13283A]" for="drone-profile">Drone profile:</label>
+<select class="min-h-[44px] px-3 pr-8 rounded bg-white border border-[#C5D3E2] text-sm font-medium text-[#13283A] focus:outline-none focus:ring-2 focus:ring-primary" id="drone-profile">
+<option selected="">DJI Mini 5 Pro</option>
+<option>DJI Air 3S</option>
+<option>DJI Mavic 3 Pro</option>
+<option>Autel EVO Lite+</option>
+</select>
+</div>
+<!-- Settings Disclosure Toggle -->
+<button aria-controls="settings-panel" aria-expanded="true" class="min-h-[44px] px-4 rounded bg-white border border-[#C5D3E2] text-sm font-semibold text-[#13283A] hover:bg-[#F5F8FC] flex items-center gap-2 transition-colors" id="settings-toggle" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Settings</span>
+<span class="material-symbols-outlined text-[18px]" id="settings-chevron">expand_less</span>
+</button>
+</div>
+<!-- Open Settings Disclosure Panel -->
+<div class="mt-4 pt-4 border-t border-[#C5D3E2] grid grid-cols-1 md:grid-cols-4 gap-4 items-end" id="settings-panel">
+<div>
+<label class="block text-xs font-semibold text-[#13283A] mb-1.5" for="assessment-altitude">Assessment altitude</label>
+<select class="min-h-[44px] w-full px-3 rounded bg-white border border-[#C5D3E2] text-sm text-[#13283A]" id="assessment-altitude">
+<option selected="">10 m</option>
+<option>80 m</option>
+<option>120 m</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-semibold text-[#13283A] mb-1.5" for="wind-display">Wind display</label>
+<select class="min-h-[44px] w-full px-3 rounded bg-white border border-[#C5D3E2] text-sm text-[#13283A]" id="wind-display">
+<option selected="">km/h</option>
+<option>m/s</option>
+<option>knots</option>
+<option>mph</option>
+</select>
+</div>
+<div class="flex items-center min-h-[44px]">
+<label class="inline-flex items-center gap-2.5 cursor-pointer select-none min-h-[44px]">
+<input checked="" class="w-5 h-5 rounded border-[#C5D3E2] text-primary focus:ring-primary" type="checkbox"/>
+<span class="text-sm font-medium text-[#13283A]">Daylight filter</span>
+</label>
+</div>
+<div>
+<span class="block text-xs font-semibold text-[#13283A] mb-1.5">Your limits (optional, can only tighten)</span>
+<div class="grid grid-cols-2 gap-2"><input aria-label="Sustained wind limit (km/h)" class="min-h-[44px] px-2.5 rounded bg-white border border-[#C5D3E2] text-sm text-[#13283A] placeholder-[#5B6B78]" placeholder="Sustained wind limit (km/h)" type="number"/><input aria-label="Gust limit (km/h)" class="min-h-[44px] px-2.5 rounded bg-white border border-[#C5D3E2] text-sm text-[#13283A] placeholder-[#5B6B78]" placeholder="Gust limit (km/h)" type="number"/><input aria-label="Minimum temperature limit (°C)" class="min-h-[44px] px-2.5 rounded bg-white border border-[#C5D3E2] text-sm text-[#13283A] placeholder-[#5B6B78]" placeholder="Minimum temperature limit (°C)" type="number"/><input aria-label="Maximum temperature limit (°C)" class="min-h-[44px] px-2.5 rounded bg-white border border-[#C5D3E2] text-sm text-[#13283A] placeholder-[#5B6B78]" placeholder="Maximum temperature limit (°C)" type="number"/></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-6 py-8 space-y-6">
+<!-- 4. 3-Day Hourly Strip -->
+<section aria-label="3-day hourly forecast" class="bg-white border border-[#C5D3E2] rounded-[12px] p-5" id="day">
+<div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+<h2 class="text-lg font-bold text-[#13283A]">Hourly Forecast</h2>
+<!-- Day Chips -->
+<div aria-label="Select day" class="flex items-center gap-2" role="tablist">
+<button aria-selected="false" class="day-chip min-h-[44px] px-4 rounded-full border border-[#C5D3E2] bg-white text-[#13283A] text-sm font-medium hover:bg-[#E9F0FA] transition-colors" role="tab" type="button">
+            Today
+          </button>
+<button aria-selected="true" class="day-chip min-h-[44px] px-4 rounded-full border border-primary bg-primary text-white text-sm font-semibold transition-colors" role="tab" type="button">
+            Tue 9
+          </button>
+<button aria-selected="false" class="day-chip min-h-[44px] px-4 rounded-full border border-[#C5D3E2] bg-white text-[#13283A] text-sm font-medium hover:bg-[#E9F0FA] transition-colors" role="tab" type="button">
+            Wed 10
+          </button>
+</div>
+</div>
+<!-- Horizontal Row of Hour Tiles -->
+<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+<!-- 10:00 Favourable -->
+<div class="border border-[#C5D3E2] rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-white">
+<span class="text-sm font-bold text-[#13283A]">10:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(50deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">14</span>
+</div>
+<div class="flex items-center gap-1 text-[#1F7A4D] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">check_circle</span>
+<span>Favourable</span>
+</div>
+</div>
+<!-- 11:00 Favourable -->
+<div class="border border-[#C5D3E2] rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-white">
+<span class="text-sm font-bold text-[#13283A]">11:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(55deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">16</span>
+</div>
+<div class="flex items-center gap-1 text-[#1F7A4D] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">check_circle</span>
+<span>Favourable</span>
+</div>
+</div>
+<!-- 12:00 Caution (Selected) -->
+<div class="border-2 border-primary rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-[#E9F0FA]">
+<span class="text-sm font-bold text-primary">12:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(60deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">22</span>
+</div>
+<div class="flex items-center gap-1 text-[#9A5B00] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">warning</span>
+<span>Caution</span>
+</div>
+</div>
+<!-- 13:00 Unfavourable -->
+<div class="border border-[#C5D3E2] rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-white">
+<span class="text-sm font-bold text-[#13283A]">13:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(75deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">31</span>
+</div>
+<div class="flex items-center gap-1 text-[#B42318] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">cancel</span>
+<span>Unfavourable</span>
+</div>
+</div>
+<!-- 14:00 Caution -->
+<div class="border border-[#C5D3E2] rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-white">
+<span class="text-sm font-bold text-[#13283A]">14:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(65deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">24</span>
+</div>
+<div class="flex items-center gap-1 text-[#9A5B00] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">warning</span>
+<span>Caution</span>
+</div>
+</div>
+<!-- 15:00 Caution -->
+<div class="border border-[#C5D3E2] rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-white">
+<span class="text-sm font-bold text-[#13283A]">15:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(60deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">21</span>
+</div>
+<div class="flex items-center gap-1 text-[#9A5B00] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">warning</span>
+<span>Caution</span>
+</div>
+</div>
+<!-- 16:00 Caution -->
+<div class="border border-[#C5D3E2] rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-white">
+<span class="text-sm font-bold text-[#13283A]">16:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(55deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">19</span>
+</div>
+<div class="flex items-center gap-1 text-[#9A5B00] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">warning</span>
+<span>Caution</span>
+</div>
+</div>
+<!-- 17:00 Insufficient data -->
+<div class="border border-[#C5D3E2] rounded-lg p-3 flex flex-col items-center text-center gap-2.5 bg-white">
+<span class="text-sm font-bold text-[#13283A]">17:00</span>
+<div class="wind-roundel w-11 h-11">
+<div class="wind-arrow-orbit" style="transform: rotate(45deg);">
+<div class="wind-arrow-tip"></div>
+</div>
+<span class="text-sm font-bold leading-none">--</span>
+</div>
+<div class="flex items-center gap-1 text-[#5B6B78] text-xs font-semibold">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">help</span>
+<span>Insufficient data</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Three Equal-Width Cards in a Row -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- (a) Map Card: Broadcast-blue tile, no map imagery -->
+<article class="bg-primary text-white rounded-[12px] p-6 flex flex-col justify-between border border-[#072A63]" id="map">
+<div class="flex items-start justify-between">
+<div>
+<h2 class="text-lg font-bold text-white">Map</h2>
+<p class="text-sm text-[#C5D3E2] mt-1">Europe/Dublin</p>
+</div>
+<div class="flex items-center gap-1.5 text-white bg-[#072A63] px-3 py-1.5 rounded-full text-sm font-medium">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">location_on</span>
+<span>51.90, -8.47</span>
+</div>
+</div>
+<div class="my-8 flex flex-col items-center justify-center">
+<div class="wind-roundel w-28 h-28 border-[#C5D3E2]">
+<!-- Wind from 240 deg blows toward 60 deg -->
+<div class="wind-arrow-orbit" style="transform: rotate(60deg);">
+<div class="wind-arrow-tip wind-arrow-tip-light"></div>
+</div>
+<span class="text-[28px] font-bold leading-none text-[#13283A]">22</span>
+<span class="text-xs font-semibold text-[#5B6B78] mt-1">km/h</span>
+</div>
+<p class="text-sm font-medium text-[#C5D3E2] mt-4">Wind from 240° at 10 m</p>
+</div>
+</article>
+<!-- (b) Hour Detail Card -->
+<article class="bg-white border border-[#C5D3E2] rounded-[12px] p-6 flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-3">
+<div>
+<h2 class="text-lg font-bold text-[#13283A]">Hour detail</h2>
+<p class="text-sm font-semibold text-[#13283A] mt-1">Tue 9 Dec 12:00 — Caution</p>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#FEF3C7] text-[#9A5B00] text-xs font-bold shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[16px]">warning</span>
+<span>Caution</span>
+</div>
+</div>
+<!-- Caution Reasons -->
+<div class="mt-4 p-3 rounded bg-[#F6F7F8] border border-[#C5D3E2]">
+<div class="text-xs font-semibold text-[#5B6B78] uppercase tracking-wider mb-1">Assessment notes</div>
+<p class="text-sm font-medium text-[#13283A]">Gust 27 km/h at 10 m</p>
+</div>
+<!-- Wind by Height Table -->
+<div class="mt-5">
+<h3 class="text-sm font-bold text-[#13283A] mb-2">Wind by height</h3>
+<table class="w-full text-sm border-collapse">
+<thead>
+<tr class="border-b border-[#C5D3E2] text-left text-xs font-semibold text-[#5B6B78]">
+<th class="py-2">Height</th>
+<th class="py-2 text-right">Wind</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#E9F0F7]">
+<tr>
+<td class="py-2 font-medium text-[#13283A]">10 m</td>
+<td class="py-2 text-right font-semibold text-[#13283A]">22 km/h from 240°</td>
+</tr>
+<tr>
+<td class="py-2 font-medium text-[#13283A]">80 m</td>
+<td class="py-2 text-right font-semibold text-[#13283A]">29 km/h</td>
+</tr>
+<tr>
+<td class="py-2 font-medium text-[#13283A]">120 m</td>
+<td class="py-2 text-right font-semibold text-[#13283A]">33 km/h</td>
+</tr>
+<tr>
+<td class="py-2 font-medium text-[#5B6B78]">180 m</td>
+<td class="py-2 text-right text-[#5B6B78]">36 km/h (information only)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</article>
+<!-- (c) Flight Windows Card -->
+<article class="bg-white border border-[#C5D3E2] rounded-[12px] p-6 flex flex-col justify-between" id="windows">
+<div>
+<h2 class="text-lg font-bold text-[#13283A]">Flight windows</h2>
+<p class="text-sm text-[#5B6B78] mt-1">Upcoming daylight periods for Tue 9 Dec</p>
+<div class="mt-5 space-y-4">
+<!-- Favourable Window -->
+<div class="p-4 rounded-lg border border-[#C5D3E2] bg-white">
+<div class="flex items-center gap-1.5 text-[#1F7A4D] text-xs font-bold mb-1.5">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[18px]">check_circle</span>
+<span>Favourable</span>
+</div>
+<p class="text-sm font-bold text-[#13283A]">Favourable window 10:00–12:00 Tue 9 Dec</p>
+<p class="text-xs text-[#5B6B78] mt-1">10 m wind 14–16 km/h, visibility 10.0 km</p>
+</div>
+<!-- Pilot-review Window -->
+<div class="p-4 rounded-lg border border-[#C5D3E2] bg-white">
+<div class="flex items-center gap-1.5 text-[#9A5B00] text-xs font-bold mb-1.5">
+<span aria-hidden="true" class="material-symbols-outlined icon-filled text-[18px]">warning</span>
+<span>Pilot review required</span>
+</div>
+<p class="text-sm font-bold text-[#13283A]">Pilot-review window 14:00–17:00</p>
+<p class="text-xs text-[#5B6B78] mt-1">10 m wind 19–24 km/h, gusts up to 28 km/h</p>
+</div>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- 6. Footer -->
+<footer class="w-full bg-white border-t border-[#C5D3E2] mt-8">
+<div class="max-w-[1200px] mx-auto px-6 py-6 flex flex-col items-center justify-center text-center gap-3">
+<p class="text-sm text-[#5B6B78]">
+        Weather data by Open-Meteo.com • CC BY 4.0 • retrieved 09:42
+      </p>
+</div>
+</footer>
+<script>
+    // Settings disclosure toggle
+    const settingsToggle = document.getElementById('settings-toggle');
+    const settingsPanel = document.getElementById('settings-panel');
+    const settingsChevron = document.getElementById('settings-chevron');
+
+    settingsToggle.addEventListener('click', () => {
+      const isExpanded = settingsToggle.getAttribute('aria-expanded') === 'true';
+      settingsToggle.setAttribute('aria-expanded', String(!isExpanded));
+      settingsPanel.classList.toggle('hidden');
+      settingsChevron.textContent = isExpanded ? 'expand_more' : 'expand_less';
+    });
+
+    // Day chips active state
+    const dayChips = document.querySelectorAll('.day-chip');
+    dayChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        dayChips.forEach((c) => {
+          c.setAttribute('aria-selected', 'false');
+          c.classList.remove('bg-primary', 'text-white', 'border-primary', 'font-semibold');
+          c.classList.add('bg-white', 'text-[#13283A]', 'border-[#C5D3E2]', 'font-medium');
+        });
+        chip.setAttribute('aria-selected', 'true');
+        chip.classList.remove('bg-white', 'text-[#13283A]', 'border-[#C5D3E2]', 'font-medium');
+        chip.classList.add('bg-primary', 'text-white', 'border-primary', 'font-semibold');
+      });
+    });
+  </script>
+</body></html>
