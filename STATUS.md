@@ -1,8 +1,8 @@
 # DroneSafeFlight — Project Status
 
-**Last updated:** 2026-12-06 (Europe/Dublin)
-**Current phase:** 04 — Complete (next: extra UI phase before Phase 05)  
-**Phase 04 authorization:** Authorized by owner (Agus, 2026-12-06): proceed with Phase 04, followed by an extra UI phase before Phase 05.
+**Last updated:** 2026-12-07 (Europe/Dublin)
+**Current phase:** UI — Authorized (extra UI phase before Phase 05)  
+**UI Phase authorization:** Authorized by owner (Agus, 2026-12-07): connect Google Stitch MCP, install pre-approved UI dependencies, and create design specification before implementation.
 
 This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
 
@@ -19,6 +19,7 @@ Agus delegated automatic mode for the MVP (Phases 00–03). Phase exit sign-off 
 | 02 | Domain and assessment | **Complete** | Hermes under delegation, 2026-12-06 | Hermes/Anthropic under delegation (AD-004), 2026-12-06 — reviews/p02-a-review.md, reviews/p02-b-review.md |
 | 03 | Frontend dashboard | **Complete** | Hermes under delegation, 2026-12-06 | Hermes/Google under delegation (AD-004), 2026-12-06 — reviews/p03-a-review.md, reviews/p03-b-review.md |
 | 04 | Persistence and offline (reduced scope, D-011) | **Complete** | Agus, 2026-12-06 | Hermes/Google under delegation (AD-004), 2026-12-06 — reviews/p04-review.md |
+| UI | Final UI overhaul (Stitch + 21st.dev) | **Authorized** | Agus, 2026-12-07 | — |
 | 05 | System verification | Not started | — | — |
 | 06 | Private deployment | Not started | — | — |
 | 07 | Real-world validation | Not started | — | — |
