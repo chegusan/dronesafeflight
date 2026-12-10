@@ -24,7 +24,7 @@ Source precedence is listed at the top of `DECISIONS.md`.
 4. **No silent policy.** If a rule is ambiguous or missing, do not pick an answer. Record the question in `STATUS.md` (Blockers) and stop work on the affected behaviour.
 5. **Never mark a test Pass without running it.** Status vocabulary: Not Run / Pass / Fail / Blocked / N/A (with reason). Keep failed-run evidence; never overwrite it.
 6. **Do not edit approved documents** (`URS.md`, `SysRS.md`, `SRS.md`, `TECH_STACK.md`, `DECISIONS.md`) unless the owner's instruction in `STATUS.md` explicitly tells you to.
-7. **No public exposure, ever.** Never open router or firewall ports, bind the app to a public interface, enable `tailscale funnel`, or change the server's network/firewall configuration. Remote access is Tailscale Serve to the tailnet only (D-014). Deployment changes on the server are proposed to the owner, not applied unilaterally.
+7. **No unreviewed public exposure.** The only approved public surface is the static Vercel deployment of D-017 (prebuilt output only, hardened headers, no analytics). Never open router or firewall ports, bind anything on the owner's server to a public interface, or enable `tailscale funnel`. Any other public exposure needs a new owner decision.
 8. **No secrets** in code, the bundle, LocalStorage, logs or evidence. No precise personal locations in fixtures or evidence: use public landmarks.
 
 ## 4. Safety invariants (must hold in all code and UI text)

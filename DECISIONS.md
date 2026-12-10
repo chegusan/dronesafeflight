@@ -6,6 +6,7 @@
 **Revision 1.1 (2026-12-05):** D-005b withdrawn; second profile confirmed as DJI Mini 5 Pro (O-002); 72-hour coverage approved as D-012 (O-001); O-003 closed.  
 **Revision 1.2 (2026-12-05):** D-013 supported platforms (O-006); D-014 private host (O-007).  
 **Revision 1.3 (2026-12-05):** D-014 corrected (Ubuntu Server machine, not a laptop); D-015 critical tests (O-004).  
+**Revision 1.5 (2026-12-08):** D-016 map tiles; D-017 public deployment on Vercel (supersedes D-014 hosting and AGENTS rule 7 as written).  
 **Purpose:** Single controlling record of owner decisions. Where a proposed document (`ARCHITECTURE.md`, `DATA_SOURCES.md`, `SAFETY_RULES.md`, `TEST_STRATEGY.md`, `TRACEABILITY_MATRIX.md`, `IMPLEMENTATION_PLAN.md`) conflicts with this log, this log wins until that document is amended to match.
 
 ## Source precedence
@@ -121,6 +122,17 @@ Two built-in profiles. More are added after MVP (SRS-FUT-001). No profile is pre
 ### D-015 — Critical tests (approved O-004)
 - A test is **critical** if it verifies a SYS-SAF-* requirement or an SR-* safety rule, **plus** `DSF-TC-NF-001` (private access, no public ports), added by the owner as a guard against an agent exposing the app.
 - That gives **24 critical tests**, marked ★ in `TRACEABILITY_MATRIX.md`. All must pass with recorded evidence before release (TEST_STRATEGY G3).
+
+### D-016 — Map tiles (approved 2026-12-08)
+- The Map card shows OpenStreetMap standard tiles via Leaflet, with the required "© OpenStreetMap contributors" attribution and a marker at the selected place. This is an approved second data provider (display only; it never feeds the assessment).
+- Tile requests reveal the viewer's IP address and viewed area to the OpenStreetMap Foundation; this is disclosed in the privacy notice. Usage must respect the OSMF tile usage policy (low volume, attribution, valid Referer).
+- **Affects:** TECH_STACK, DATA_SOURCES (informational provider), privacy notice, CSP.
+
+### D-017 — Public deployment on Vercel (approved 2026-12-08)
+- The MVP is deployed publicly as a static build on Vercel's default `*.vercel.app` domain, replacing the private Caddy + Tailscale host of D-014. Public deployment is no longer FUTURE for the static frontend; backend, accounts and analytics remain out of scope.
+- Required before release: Phase 05 verification, privacy notice, cookie/storage notice, terms/disclaimer, attribution, security headers (CSP, HSTS, frame-ancestors none, nosniff, Referrer-Policy, Permissions-Policy), no analytics or tracking, no secrets, no personal or precise-location data in the bundle, and prebuilt-only upload (no source to the host).
+- DSF-TC-NF-001 (private access, no public ports) becomes N/A; replaced by a public-hardening check (headers, CSP, no source maps, dependency audit).
+- **Affects:** D-014 (superseded for hosting), AGENTS.md rule 7, TECH_STACK deployment direction, IMPLEMENTATION_PLAN Phase 06, TRACEABILITY_MATRIX.
 
 ## Previously agreed (carried forward)
 - Conservative product-default thresholds (SAFETY_RULES §3).

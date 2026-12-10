@@ -2,6 +2,7 @@
 
 **Last updated:** 2026-12-07 (Europe/Dublin)
 **Current phase:** UI — Authorized (extra UI phase before Phase 05)  
+**Owner instruction (Agus, 2026-12-08):** Approve D-016 (OpenStreetMap map tiles + Leaflet) and D-017 (public deployment on Vercel default domain, replacing the private-only D-014 host); agents may edit DECISIONS.md, TECH_STACK.md and AGENTS.md rule 7 accordingly. Finish UI polish, run Phase 05 verification, then deploy. No security or doxxing exposure is acceptable.  
 **UI Phase authorization:** Authorized by owner (Agus, 2026-12-07): connect Google Stitch MCP, install pre-approved UI dependencies, and create design specification before implementation.
 
 This file is the handoff between agents and sessions. Read it first, and append to the handoff log before you stop.
