@@ -81,71 +81,73 @@ export default function HourDetail({
         </div>
         <StatusMark status={result.status} />
       </div>
-      <div className="metric-grid">
-        {metrics.map(({ label, value, Icon }) => (
-          <div className="metric-tile" key={label}>
-            <span className="metric-label">
-              <Icon aria-hidden="true" />
-              {label}
-            </span>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
-      <div className="wind-table-panel">
-        <h3>{copy.windByHeight}</h3>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>{copy.height}</th>
-                <th>{copy.wind}</th>
-                <th>{copy.direction}</th>
-                <th>{copy.gust}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {heights.map((height) => {
-                const speed = slot.windSpeedMps[height];
-                const direction = slot.windDirectionDeg[height];
-                return (
-                  <tr key={height}>
-                    <th>{height} m</th>
-                    <td>
-                      {speed.ok
-                        ? windText(speed.value, unit)
-                        : copy.unavailable}
-                    </td>
-                    <td>
-                      {direction.ok
-                        ? copy.windFrom(direction.value)
-                        : copy.unavailable}
-                    </td>
-                    <td>
-                      {height === 10
-                        ? slot.windGusts10mMps.ok
-                          ? windText(slot.windGusts10mMps.value, unit)
-                          : copy.unavailable
-                        : copy.unknownAt(height)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="table-note">{copy.above180}</p>
-      </div>
-      <div className="assessment-reasons">
-        <StatusMark status={result.status} />
-        <ul>
-          {result.reasons.map((reason, index) => (
-            <li key={`${reason.code}-${index}`}>
-              {reasonText(reason, assessment.altitudeM)}
-            </li>
+      <div className="card-panel-body">
+        <div className="metric-grid">
+          {metrics.map(({ label, value, Icon }) => (
+            <div className="metric-tile" key={label}>
+              <span className="metric-label">
+                <Icon aria-hidden="true" />
+                {label}
+              </span>
+              <strong>{value}</strong>
+            </div>
           ))}
-        </ul>
-        <p>{copy.guidance}</p>
+        </div>
+        <div className="wind-table-panel">
+          <h3>{copy.windByHeight}</h3>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>{copy.height}</th>
+                  <th>{copy.wind}</th>
+                  <th>{copy.direction}</th>
+                  <th>{copy.gust}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {heights.map((height) => {
+                  const speed = slot.windSpeedMps[height];
+                  const direction = slot.windDirectionDeg[height];
+                  return (
+                    <tr key={height}>
+                      <th>{height} m</th>
+                      <td>
+                        {speed.ok
+                          ? windText(speed.value, unit)
+                          : copy.unavailable}
+                      </td>
+                      <td>
+                        {direction.ok
+                          ? copy.windFrom(direction.value)
+                          : copy.unavailable}
+                      </td>
+                      <td>
+                        {height === 10
+                          ? slot.windGusts10mMps.ok
+                            ? windText(slot.windGusts10mMps.value, unit)
+                            : copy.unavailable
+                          : copy.unknownAt(height)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="table-note">{copy.above180}</p>
+        </div>
+        <div className="assessment-reasons">
+          <StatusMark status={result.status} />
+          <ul>
+            {result.reasons.map((reason, index) => (
+              <li key={`${reason.code}-${index}`}>
+                {reasonText(reason, assessment.altitudeM)}
+              </li>
+            ))}
+          </ul>
+          <p>{copy.guidance}</p>
+        </div>
       </div>
     </section>
   );

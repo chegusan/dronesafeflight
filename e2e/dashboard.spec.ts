@@ -229,6 +229,44 @@ test("collapsed hour cards use horizontal labels and show 10 m wind", async ({
   await expect(card.locator(".status-mark span")).not.toHaveClass("sr-only");
 });
 
+test("deck cards keep headers visible while their bodies scroll", async ({
+  page,
+}) => {
+  await mockForecast(page, "favourable");
+  await page.setViewportSize({ width: 820, height: 900 });
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await page.getByLabel("Drone profile").selectOption("dji-mini-5-pro");
+  const card = page.locator("#day");
+  const header = card.locator(".card-panel-head");
+  const body = card.locator(".card-panel-body");
+  await expect(body).toBeVisible();
+  expect(
+    await card.evaluate((element) => element.getBoundingClientRect().height),
+  ).toBe(612);
+  expect(
+    await body.evaluate(
+      (element) => getComputedStyle(element).overflowY === "auto",
+    ),
+  ).toBe(true);
+  expect(
+    await body.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+  ).toBe(true);
+  const headerTop = await header.evaluate(
+    (element) => element.getBoundingClientRect().top,
+  );
+  await body.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  expect(
+    await header.evaluate((element) => element.getBoundingClientRect().top),
+  ).toBe(headerTop);
+});
+
 test("search shows matching locations and selected forecast attribution", async ({
   page,
 }) => {
