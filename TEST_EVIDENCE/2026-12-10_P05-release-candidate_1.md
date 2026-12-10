@@ -32,3 +32,9 @@ Result: Pass (automated part); release gated on manual checks above
 Defect ID: P05-D1 (closed)
 Implementer (harness / vendor / model): UI: Hermes subagent / OpenAI / gpt-5.6-sol; P05 fix + tests: Hermes / Anthropic / Claude Opus 5.5
 Verifier (harness / vendor / model): Hermes / Anthropic / Claude Opus 5.5 (independent of the OpenAI UI implementer)
+
+Deployment addendum (2026-12-10):
+- `vercel deploy --prebuilt` (intended as preview) was published as Production on first deploy of the new project and aliased to https://dronesafeflight.vercel.app. Disclosed to owner.
+- Live headers verified with curl: CSP, HSTS, nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, COOP/CORP all present. Deployment-specific URLs return 302 (Vercel Authentication).
+- /src/main.tsx and *.map return 404 (no source uploaded).
+- Live smoke (headless Chromium 390 px, real Open-Meteo/OSM): Cork search → current conditions usable in 2.2 s from navigation (NF-006 desktop-host sample, includes scripted typing); 6 map tiles; no console errors; no horizontal overflow. Screenshot design/build/live-390.png.
