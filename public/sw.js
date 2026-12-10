@@ -1,4 +1,4 @@
-const CACHE_NAME = "dsf-shell-v2";
+const CACHE_NAME = "dsf-shell-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -41,19 +41,28 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached =
-        (await cache.match(request)) || (await cache.match(url.pathname));
-      if (cached) return cached;
+      // Hashed /assets/ never change: cache-first. The page itself must be
+      // network-first, or every deploy stays invisible behind the old shell.
+      if (url.pathname.startsWith("/assets/")) {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      }
       try {
         const response = await fetch(request);
         if (response.ok && shellAsset)
           await cache.put(request, response.clone());
+        if (response.ok && navigation)
+          await cache.put("/index.html", response.clone());
         return response;
       } catch (error) {
-        if (navigation) {
-          const index = await cache.match("/index.html");
-          if (index) return index;
-        }
+        const cached =
+          (await cache.match(request)) ||
+          (await cache.match(url.pathname)) ||
+          (navigation ? await cache.match("/index.html") : undefined);
+        if (cached) return cached;
         throw error;
       }
     })(),
