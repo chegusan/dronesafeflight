@@ -206,6 +206,29 @@ test("card deck pager and timeline arrows navigate at tablet width", async ({
   await context.close();
 });
 
+test("collapsed hour cards use horizontal labels and show 10 m wind", async ({
+  page,
+}) => {
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  const card = page.locator(".timeline-hour").nth(1);
+  await expect(card.locator(".timeline-collapsed-wind")).toHaveText("7 km/h");
+  expect(
+    await card
+      .locator(".timeline-collapsed-time")
+      .evaluate((element) => getComputedStyle(element).writingMode),
+  ).toBe("horizontal-tb");
+  expect(
+    await card.evaluate((element) => element.getBoundingClientRect().width),
+  ).toBe(80);
+  await expect(card.locator(".status-mark span")).toHaveClass("sr-only");
+  await card.click();
+  await expect(card.locator(".status-mark span")).not.toHaveClass("sr-only");
+});
+
 test("search shows matching locations and selected forecast attribution", async ({
   page,
 }) => {

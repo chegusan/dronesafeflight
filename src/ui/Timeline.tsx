@@ -187,6 +187,10 @@ export default function Timeline({
                 <span className="timeline-collapsed-time">
                   {localTime(time, timezone)}
                 </span>
+                <span className="timeline-collapsed-wind">
+                  {speed?.ok ? windNumber(speed.value, unit) : "—"}{" "}
+                  <small>{unit}</small>
+                </span>
                 <div className="timeline-card-content">
                   <div className="timeline-card-head">
                     <span>
