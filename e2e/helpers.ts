@@ -72,8 +72,8 @@ export async function setupLocationStub(
         if (stubOutcome === "success") {
           const position: GeolocationPosition = {
             coords: {
-              latitude: 51.5,
-              longitude: -0.12,
+              latitude: 51.50451,
+              longitude: -0.12345,
               accuracy: 10,
               altitude: null,
               altitudeAccuracy: null,

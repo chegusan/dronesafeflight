@@ -361,6 +361,12 @@ export default function App() {
           {copy.attribution}
         </a>{" "}
         · {copy.license}
+        <span className="footer-links">
+          {" "}
+          · <a href="/privacy.html">{copy.privacy}</a> ·{" "}
+          <a href="/cookies.html">{copy.cookies}</a> ·{" "}
+          <a href="/terms.html">{copy.terms}</a>
+        </span>
         {forecast && (
           <span>
             {" "}

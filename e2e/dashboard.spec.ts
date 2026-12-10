@@ -287,6 +287,17 @@ test("search shows matching locations and selected forecast attribution", async 
   await expect(
     page.getByRole("link", { name: "Weather data by Open-Meteo.com" }),
   ).toHaveAttribute("href", "https://open-meteo.com/");
+  await expect(page.getByRole("link", { name: "Privacy" })).toHaveAttribute(
+    "href",
+    "/privacy.html",
+  );
+  await expect(
+    page.getByRole("link", { name: "Cookies & storage" }),
+  ).toHaveAttribute("href", "/cookies.html");
+  await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute(
+    "href",
+    "/terms.html",
+  );
 });
 test("geolocation is requested only after pressing its button and manual search remains available", async ({
   page,
@@ -815,7 +826,20 @@ test("geolocation success selects the returned coordinates as the place", async 
   await page.goto("/");
   await page.getByRole("button", { name: "Use my location" }).click();
   await expect(page.getByText(/Selected: 51\.50, -0\.12/)).toBeVisible();
-  await expect.poll(() => requestUrl).toContain("latitude=51.5");
+  await expect.poll(() => requestUrl).not.toBe("");
+  const request = new URL(requestUrl);
+  expect(request.searchParams.get("latitude")).toBe("51.5");
+  expect(request.searchParams.get("longitude")).toBe("-0.12");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const stored = JSON.parse(
+          localStorage.getItem("dsf.preferences.v1") ?? "{}",
+        );
+        return stored.lastLocation;
+      }),
+    )
+    .toMatchObject({ latitude: 51.5, longitude: -0.12 });
   await expect(
     page
       .getByRole("region", { name: "Current conditions" })

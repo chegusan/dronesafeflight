@@ -72,16 +72,17 @@ export default function LocationPanel({
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (position) =>
+      (position) => {
+        // ponytail: keep device coordinates at roughly 1 km precision.
+        const latitude = Number(position.coords.latitude.toFixed(2));
+        const longitude = Number(position.coords.longitude.toFixed(2));
         select({
-          name: copy.coordinatePlace(
-            position.coords.latitude,
-            position.coords.longitude,
-          ),
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
+          name: copy.coordinatePlace(latitude, longitude),
+          latitude,
+          longitude,
           source: "device",
-        }),
+        });
+      },
       (error) =>
         setMessage(
           error.code === 1 ? copy.locationDenied : copy.locationUnavailable,
