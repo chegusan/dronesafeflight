@@ -680,13 +680,52 @@ p {
   font-size: 0.72rem;
 }
 
+.timeline-strip-wrap {
+  position: relative;
+  min-width: 0;
+}
+
 .timeline {
   display: flex;
   gap: 0.45rem;
   overflow-x: auto;
   padding: 0.5rem 0 1rem;
   scroll-snap-type: x mandatory;
-  scrollbar-color: var(--color-broadcast) transparent;
+  scrollbar-width: none;
+}
+
+.timeline::-webkit-scrollbar,
+.card-deck::-webkit-scrollbar {
+  display: none;
+}
+
+.timeline-arrow {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(214 230 247 / 35%);
+  border-radius: 50%;
+  color: var(--color-ink);
+  background: rgb(5 15 36 / 94%);
+  box-shadow: 0 8px 24px rgb(0 4 18 / 45%);
+  transform: translateY(-50%);
+}
+
+.timeline-arrow svg {
+  width: 1.1rem;
+}
+
+.timeline-arrow-left {
+  left: 0.4rem;
+}
+
+.timeline-arrow-right {
+  right: 0.4rem;
 }
 
 .timeline-hour {
@@ -861,6 +900,10 @@ p {
   color: var(--color-unfav);
 }
 
+.deck-shell {
+  min-width: 0;
+}
+
 .card-deck {
   display: flex;
   gap: 1rem;
@@ -868,7 +911,36 @@ p {
   padding: 1.5rem max(1rem, calc((100% - 22rem) / 2));
   scroll-snap-type: x mandatory;
   perspective: 900px;
-  scrollbar-color: var(--color-broadcast) transparent;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 2rem,
+    black calc(100% - 2rem),
+    transparent
+  );
+}
+
+.deck-pager {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.deck-pager button {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: var(--color-panel);
+  font-size: 0.72rem;
+}
+
+.deck-pager button[aria-current="true"] {
+  border-color: rgb(143 201 255 / 62%);
+  color: var(--color-ink);
+  background: var(--color-broadcast);
 }
 
 .deck-card {
@@ -1225,12 +1297,27 @@ footer a {
   color: #8fc9ff;
 }
 
+@media (min-width: 768px) {
+  .timeline {
+    padding-inline: 3.25rem;
+  }
+
+  .timeline-arrow {
+    display: grid;
+  }
+}
+
 @media (min-width: 1280px) {
   .card-deck {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow: visible;
     padding-inline: 0;
+    mask-image: none;
+  }
+
+  .deck-pager {
+    display: none;
   }
 
   .deck-card {

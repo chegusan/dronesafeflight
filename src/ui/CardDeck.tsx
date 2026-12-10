@@ -1,4 +1,10 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { copy } from "./copy";
 import Glass from "./Glass";
 
@@ -6,6 +12,27 @@ type DeckItem = { id: string; label: string; content: ReactNode };
 
 export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
   const deck = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(items[1]?.id ?? items[0]?.id ?? "");
+
+  function centre(card: HTMLElement) {
+    card.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  }
+
+  function centreFromCard(event: MouseEvent<HTMLElement>) {
+    if (
+      (event.target as Element).closest(
+        "a, button, input, select, textarea, summary, .leaflet-container",
+      )
+    )
+      return;
+    centre(event.currentTarget);
+  }
 
   useEffect(() => {
     const root = deck.current;
@@ -15,15 +42,20 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
       frame = 0;
       const box = root.getBoundingClientRect();
       const centre = box.left + box.width / 2;
+      let closestId = "";
+      let closestDistance = Number.POSITIVE_INFINITY;
       root.querySelectorAll<HTMLElement>(".deck-card").forEach((card) => {
         const rect = card.getBoundingClientRect();
-        const distance = Math.max(
-          -1,
-          Math.min(1, (rect.left + rect.width / 2 - centre) / rect.width),
-        );
+        const offset = rect.left + rect.width / 2 - centre;
+        const distance = Math.max(-1, Math.min(1, offset / rect.width));
         card.style.setProperty("--d", String(distance));
         card.style.setProperty("--ad", String(Math.abs(distance)));
+        if (Math.abs(offset) < closestDistance) {
+          closestId = card.id;
+          closestDistance = Math.abs(offset);
+        }
       });
+      if (closestId) setActive(closestId);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -43,18 +75,36 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
   }, []);
 
   return (
-    <div ref={deck} className="card-deck" aria-label={copy.dashboardCards}>
-      {items.map((item) => (
-        <Glass
-          key={item.id}
-          id={item.id}
-          className="deck-card"
-          contentClassName="deck-card-content"
-          aria-label={item.label}
-        >
-          <div className="deck-card-inner">{item.content}</div>
-        </Glass>
-      ))}
+    <div className="deck-shell">
+      <div ref={deck} className="card-deck" aria-label={copy.dashboardCards}>
+        {items.map((item) => (
+          <Glass
+            key={item.id}
+            id={item.id}
+            className="deck-card"
+            contentClassName="deck-card-content"
+            aria-label={item.label}
+            onClick={centreFromCard}
+          >
+            <div className="deck-card-inner">{item.content}</div>
+          </Glass>
+        ))}
+      </div>
+      <nav className="deck-pager" aria-label={copy.dashboardCards}>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-current={active === item.id ? "true" : undefined}
+            onClick={() => {
+              const card = document.getElementById(item.id);
+              if (card) centre(card);
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

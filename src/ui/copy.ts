@@ -55,6 +55,8 @@ export const copy = {
   unavailable: "Unavailable",
   profiles: BUILT_IN_PROFILES,
   timeline: "72-hour forecast timeline",
+  earlierHours: "Earlier hours",
+  laterHours: "Later hours",
   noData: "No data",
   hourDetail: "Hour detail",
   selectedHour: "Selected hour",

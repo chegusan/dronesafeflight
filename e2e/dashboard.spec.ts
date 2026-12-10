@@ -130,6 +130,82 @@ test("map card uses Leaflet with OSM attribution and a marker", async ({
   ).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
 });
 
+test("card deck pager and timeline arrows navigate at tablet width", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 820, height: 1180 },
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(1796483869000));
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+
+  const pager = page.getByRole("navigation", { name: "Dashboard cards" });
+  await expect(pager.getByRole("button")).toHaveCount(3);
+  await expect(
+    pager.getByRole("button", { name: "Hour detail" }),
+  ).toHaveAttribute("aria-current", "true");
+  await pager.getByRole("button", { name: "Map" }).click();
+  await expect(pager.getByRole("button", { name: "Map" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  const timeline = page.locator(".timeline");
+  await expect(
+    page.getByRole("button", { name: "Earlier hours" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => {
+      const arrow = document
+        .querySelector(".timeline-arrow-left")
+        ?.getBoundingClientRect();
+      const selected = document
+        .querySelector('.timeline-hour[aria-pressed="true"]')
+        ?.getBoundingClientRect();
+      if (!arrow || !selected) return true;
+      return !(
+        arrow.right <= selected.left ||
+        arrow.left >= selected.right ||
+        arrow.bottom <= selected.top ||
+        arrow.top >= selected.bottom
+      );
+    }),
+  ).toBe(false);
+  const before = await timeline.evaluate((element) => element.scrollLeft);
+  await page.getByRole("button", { name: "Later hours" }).click();
+  await expect
+    .poll(() => timeline.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(before);
+  expect(
+    await timeline.evaluate(
+      (element) => getComputedStyle(element).scrollbarWidth,
+    ),
+  ).toBe("none");
+  const wheel = await timeline.evaluate((element) => {
+    element.scrollLeft = 0;
+    const event = new WheelEvent("wheel", {
+      bubbles: true,
+      cancelable: true,
+      deltaY: 160,
+    });
+    element.dispatchEvent(event);
+    return {
+      prevented: event.defaultPrevented,
+      scrollLeft: element.scrollLeft,
+    };
+  });
+  expect(wheel.prevented).toBe(true);
+  expect(wheel.scrollLeft).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(pager).toBeHidden();
+  await context.close();
+});
+
 test("search shows matching locations and selected forecast attribution", async ({
   page,
 }) => {
