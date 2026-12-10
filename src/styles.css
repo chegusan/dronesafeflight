@@ -921,7 +921,8 @@ p {
   display: flex;
   gap: 1rem;
   overflow-x: auto;
-  padding: 1.5rem max(1rem, calc((100% - min(80vw, 24rem)) / 2));
+  position: relative;
+  padding: 1.5rem 0;
   scroll-snap-type: x mandatory;
   perspective: 900px;
   scrollbar-width: none;
@@ -932,6 +933,14 @@ p {
     black calc(100% - 0.75rem),
     transparent
   );
+}
+
+/* ponytail: spacer items, not padding: Firefox drops end padding (and the
+   rotated last card) from the scroll extent, so the last card can't centre. */
+.card-deck::before,
+.card-deck::after {
+  content: "";
+  flex: 0 0 max(0px, calc((100% - min(80vw, 24rem)) / 2 - 1rem));
 }
 
 .deck-pager {
@@ -1354,6 +1363,11 @@ footer a {
     overflow: visible;
     padding-inline: 0;
     mask-image: none;
+  }
+
+  .card-deck::before,
+  .card-deck::after {
+    display: none;
   }
 
   .deck-pager {

@@ -21,6 +21,14 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
     const card = document.getElementById(id);
     if (!root || !card || !root.contains(card)) return;
     setActive(id);
+    // Snap off while we animate: an in-flight snap (Firefox) cancels scrollTo.
+    root.style.scrollSnapType = "none";
+    const restore = () => {
+      root.style.scrollSnapType = "";
+      root.removeEventListener("scrollend", restore);
+    };
+    root.addEventListener("scrollend", restore);
+    setTimeout(restore, 1500); // ponytail: fallback where scrollend is missing (Safari)
     root.scrollTo({
       left: card.offsetLeft - (root.clientWidth - card.offsetWidth) / 2,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -67,14 +75,13 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const box = root.getBoundingClientRect();
-      const centre = box.left + box.width / 2;
+      // Layout offsets, not transformed rects (cards rotate while scrolling).
+      const centre = root.scrollLeft + root.clientWidth / 2;
       let closestId = "";
       let closestDistance = Number.POSITIVE_INFINITY;
       root.querySelectorAll<HTMLElement>(".deck-card").forEach((card) => {
-        const rect = card.getBoundingClientRect();
-        const offset = rect.left + rect.width / 2 - centre;
-        const distance = Math.max(-1, Math.min(1, offset / rect.width));
+        const offset = card.offsetLeft + card.offsetWidth / 2 - centre;
+        const distance = Math.max(-1, Math.min(1, offset / card.offsetWidth));
         card.style.setProperty("--d", String(distance));
         card.style.setProperty("--ad", String(Math.abs(distance)));
         if (Math.abs(offset) < closestDistance) {

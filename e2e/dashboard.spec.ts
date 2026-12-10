@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, firefox, test } from "@playwright/test";
 import {
   forecastJson,
   forecastWithoutVisibility,
@@ -947,16 +947,31 @@ test("DSF-TC-FCT-004, DSF-TC-PROFILE-001 and DSF-TC-DATA-002 limitation copy, so
   expect(await labels()).toEqual(before);
 });
 
-test("deck: Flight windows pager, header link and card click centre the card (tablet and phone)", async ({
+test("deck: Flight windows pager, header link and card click centre the card (tablet and phone, Chromium and Firefox)", async ({
   browser,
+  baseURL,
 }) => {
-  for (const [width, height, hasTouch] of [
-    [1100, 800, false],
-    [390, 844, true],
+  // Firefox computes the deck scroll extent differently; the bug only showed there.
+  test.setTimeout(90_000); // four browser/viewport runs in one test
+  const ff = await firefox.launch().catch(() => null);
+  test.info().annotations.push({
+    type: "firefox",
+    description: ff ? "ran" : "not installed (npx playwright install firefox)",
+  });
+  for (const [engine, width, height, hasTouch] of [
+    [browser, 1100, 800, false],
+    [browser, 390, 844, true],
+    ...(ff
+      ? ([
+          [ff, 900, 900, false],
+          [ff, 1100, 800, false],
+        ] as const)
+      : []),
   ] as const) {
-    const context = await browser.newContext({
+    const context = await engine.newContext({
       viewport: { width, height },
       hasTouch,
+      baseURL,
     });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(1796483869000));
@@ -1006,4 +1021,5 @@ test("deck: Flight windows pager, header link and card click centre the card (ta
     await centred("windows");
     await context.close();
   }
+  await ff?.close();
 });
