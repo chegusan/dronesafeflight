@@ -1,32 +1,65 @@
-import type { Assessment, Status } from "../domain/assessment/types";
-import { localHourLabel, statusLabel } from "./format";
+import { CircleHelp, Navigation } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
+import type { Assessment } from "../domain/assessment/types";
+import type { Forecast } from "../domain/weather/types";
 import { copy } from "./copy";
-
-const glyph: Record<Status, string> = {
-  favourable: "✓",
-  caution: "△",
-  unfavourable: "✕",
-  insufficient: "?",
-};
+import {
+  localDate,
+  localHourLabel,
+  localTime,
+  statusLabel,
+  temperatureText,
+  windNumber,
+} from "./format";
+import StatusMark from "./StatusMark";
 
 export default function Timeline({
+  forecast,
   assessment,
   timezone,
   selected,
+  unit,
   onSelect,
 }: {
+  forecast: Forecast;
   assessment: Assessment;
   timezone: string;
   selected: number | null;
+  unit: "km/h" | "m/s";
   onSelect: (time: number) => void;
 }) {
-  const slots = new Map(assessment.slots.map((slot) => [slot.time, slot]));
+  const timeline = useRef<HTMLDivElement>(null);
   const start = Math.floor(assessment.now / 3_600_000) * 3_600_000;
-  const grid = Array.from(
-    { length: 73 },
-    (_, index) => start + index * 3_600_000,
+  const grid = useMemo(
+    () => Array.from({ length: 73 }, (_, index) => start + index * 3_600_000),
+    [start],
   );
+  const slots = new Map(assessment.slots.map((slot) => [slot.time, slot]));
+  const weather = new Map(forecast.hourly.map((slot) => [slot.time, slot]));
   const activeSlots = new Map([...slots].filter(([time]) => time >= start));
+  const days = [...new Set(grid.map((time) => localDate(time, timezone)))]
+    .slice(0, 4)
+    .map((label) => ({
+      label,
+      time: grid.find((time) => localDate(time, timezone) === label) ?? start,
+    }));
+
+  function scrollToHour(time: number) {
+    const root = timeline.current;
+    const card = document.getElementById(`hour-${time}`);
+    if (!root || !card) return;
+    root.scrollTo({
+      left: card.offsetLeft - (root.clientWidth - card.clientWidth) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  }
+
+  useEffect(() => {
+    if (selected !== null) scrollToHour(selected);
+  }, [selected]);
+
   function move(index: number, key: string) {
     const target =
       key === "Home"
@@ -48,10 +81,25 @@ export default function Timeline({
       }
     }
   }
+
   return (
     <section className="timeline-section">
-      <h2>{copy.timeline}</h2>
+      <div className="timeline-heading">
+        <h2>{copy.timeline}</h2>
+        <div className="day-chips">
+          {days.map((day) => (
+            <button
+              key={day.label}
+              type="button"
+              onClick={() => scrollToHour(day.time)}
+            >
+              {day.label}
+            </button>
+          ))}
+        </div>
+      </div>
       <div
+        ref={timeline}
         className="timeline"
         role="group"
         aria-label={copy.timeline}
@@ -64,17 +112,21 @@ export default function Timeline({
         }}
       >
         {grid.map((time, index) => {
-          const slot = activeSlots.get(time);
-          const label = slot ? statusLabel[slot.status] : copy.noData;
+          const result = activeSlots.get(time);
+          const slot = weather.get(time);
+          const label = result ? statusLabel[result.status] : copy.noData;
+          const expanded = selected === time;
+          const speed = slot?.windSpeedMps[10];
+          const direction = slot?.windDirectionDeg[10];
           return (
             <button
               className="timeline-hour"
               id={`hour-${time}`}
               key={time}
-              disabled={!slot}
-              aria-pressed={selected === time}
+              disabled={!result}
+              aria-pressed={expanded}
               aria-label={`${localHourLabel(time, timezone)} ${label}`}
-              onClick={() => slot && onSelect(time)}
+              onClick={() => result && onSelect(time)}
               onKeyDown={(event) => {
                 if (
                   ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
@@ -84,9 +136,55 @@ export default function Timeline({
                 }
               }}
             >
-              <span>{glyph[slot?.status ?? "insufficient"]}</span>
-              <span>{label}</span>
-              <small>{localHourLabel(time, timezone)}</small>
+              <span className="timeline-collapsed-time">
+                {localTime(time, timezone)}
+              </span>
+              <div className="timeline-card-content">
+                <div className="timeline-card-head">
+                  <span>
+                    <strong>{localTime(time, timezone)}</strong>
+                    <small>{localDate(time, timezone)}</small>
+                  </span>
+                  {result ? (
+                    <StatusMark status={result.status} compact={!expanded} />
+                  ) : (
+                    <span className="status-mark" data-status="insufficient">
+                      <CircleHelp aria-hidden="true" />
+                      <span className="sr-only">{copy.noData}</span>
+                    </span>
+                  )}
+                </div>
+                <div className="timeline-readings">
+                  <span className="wind-roundel">
+                    {speed?.ok ? windNumber(speed.value, unit) : "—"}
+                    <small>{unit}</small>
+                    {direction?.ok && (
+                      <Navigation
+                        aria-hidden="true"
+                        style={{
+                          transform: `rotate(${direction.value + 180}deg)`,
+                        }}
+                      />
+                    )}
+                  </span>
+                  <span>
+                    <small>{copy.temperature}</small>
+                    <strong>
+                      {slot?.temperatureC.ok
+                        ? temperatureText(slot.temperatureC.value)
+                        : copy.unavailable}
+                    </strong>
+                  </span>
+                  <span>
+                    <small>{copy.precipitation}</small>
+                    <strong>
+                      {slot?.precipitationMm.ok
+                        ? `${slot.precipitationMm.value} mm`
+                        : copy.unavailable}
+                    </strong>
+                  </span>
+                </div>
+              </div>
             </button>
           );
         })}

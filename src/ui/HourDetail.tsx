@@ -1,22 +1,18 @@
-import type { Forecast } from "../domain/weather/types";
-import type { Assessment, Status } from "../domain/assessment/types";
+import { CloudRain, Eye, Gauge, Thermometer } from "lucide-react";
+import type { Assessment } from "../domain/assessment/types";
+import type { Forecast, Reading } from "../domain/weather/types";
 import { copy } from "./copy";
 import {
   localDate,
   localTime,
   reasonText,
-  statusLabel,
   temperatureText,
   windText,
 } from "./format";
+import StatusMark from "./StatusMark";
 
 const heights = [10, 80, 120, 180] as const;
-const glyph: Record<Status, string> = {
-  favourable: "✓",
-  caution: "△",
-  unfavourable: "✕",
-  insufficient: "?",
-};
+const reading = (value: Reading) => (value.ok ? value.value : null);
 
 export default function HourDetail({
   forecast,
@@ -33,95 +29,124 @@ export default function HourDetail({
   const result = assessment.slots.find(({ time }) => time === selected);
   if (!slot || !result)
     return (
-      <section className="panel">
+      <section className="card-panel hour-detail">
         <h2>{copy.hourDetail}</h2>
         <p>{copy.noData}</p>
       </section>
     );
-  const reading = (value: { ok: true; value: number } | { ok: false }) =>
-    value.ok ? value.value : null;
+
+  const metrics = [
+    {
+      label: copy.temperature,
+      value:
+        reading(slot.temperatureC) === null
+          ? copy.unavailable
+          : temperatureText(reading(slot.temperatureC) ?? 0),
+      Icon: Thermometer,
+    },
+    {
+      label: copy.precipitation,
+      value:
+        reading(slot.precipitationMm) === null
+          ? copy.unavailable
+          : `${reading(slot.precipitationMm)} mm`,
+      Icon: CloudRain,
+    },
+    {
+      label: copy.visibility,
+      value:
+        reading(slot.visibilityM) === null
+          ? copy.unavailable
+          : `${((reading(slot.visibilityM) ?? 0) / 1000).toFixed(1)} km`,
+      Icon: Eye,
+    },
+    {
+      label: copy.gustShort,
+      value: slot.windGusts10mMps.ok
+        ? windText(slot.windGusts10mMps.value, unit)
+        : copy.unavailable,
+      Icon: Gauge,
+    },
+  ];
+
   return (
-    <section className="panel">
-      <h2>
-        {copy.hourDetail} · {localDate(slot.time, forecast.timezone)}{" "}
-        {localTime(slot.time, forecast.timezone)}
-      </h2>
-      <div className="weather-grid">
+    <section className="card-panel hour-detail">
+      <div className="card-panel-head">
         <div>
-          <span>{copy.temperature}</span>
-          <strong>
-            {reading(slot.temperatureC) === null
-              ? copy.unavailable
-              : temperatureText(reading(slot.temperatureC) ?? 0)}
-          </strong>
+          <h2>{copy.hourDetail}</h2>
+          <p>
+            {localDate(slot.time, forecast.timezone)} ·{" "}
+            {localTime(slot.time, forecast.timezone)}
+          </p>
         </div>
-        <div>
-          <span>{copy.precipitation}</span>
-          <strong>
-            {reading(slot.precipitationMm) === null
-              ? copy.unavailable
-              : `${reading(slot.precipitationMm)} mm`}
-          </strong>
-        </div>
-        <div>
-          <span>{copy.visibility}</span>
-          <strong>
-            {reading(slot.visibilityM) === null
-              ? copy.unavailable
-              : `${((reading(slot.visibilityM) ?? 0) / 1000).toFixed(1)} km`}
-          </strong>
-        </div>
+        <StatusMark status={result.status} />
       </div>
-      <h3>{copy.windByHeight}</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Height</th>
-            <th>{copy.wind}</th>
-            <th>Direction</th>
-            <th>{copy.gust}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {heights.map((height) => {
-            const speed = slot.windSpeedMps[height];
-            const direction = slot.windDirectionDeg[height];
-            return (
-              <tr key={height}>
-                <th>
-                  {height} m{height === 180 && <p>{copy.above180}</p>}
-                </th>
-                <td>
-                  {speed.ok ? windText(speed.value, unit) : copy.unavailable}
-                </td>
-                <td>
-                  {direction.ok
-                    ? copy.windFrom(direction.value)
-                    : copy.unavailable}
-                </td>
-                <td>
-                  {height === 10
-                    ? slot.windGusts10mMps.ok
-                      ? windText(slot.windGusts10mMps.value, unit)
-                      : copy.unavailable
-                    : copy.unknownAt(height)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <h3>
-        {glyph[result.status]} {statusLabel[result.status]}
-      </h3>
-      <p>{copy.guidance}</p>
-      <ul>
-        {result.reasons.map((reason, index) => (
-          <li key={`${reason.code}-${index}`}>
-            {reasonText(reason, assessment.altitudeM)}
-          </li>
+      <div className="metric-grid">
+        {metrics.map(({ label, value, Icon }) => (
+          <div className="metric-tile" key={label}>
+            <span className="metric-label">
+              <Icon aria-hidden="true" />
+              {label}
+            </span>
+            <strong>{value}</strong>
+          </div>
         ))}
-      </ul>
+      </div>
+      <div className="wind-table-panel">
+        <h3>{copy.windByHeight}</h3>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{copy.height}</th>
+                <th>{copy.wind}</th>
+                <th>{copy.direction}</th>
+                <th>{copy.gust}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {heights.map((height) => {
+                const speed = slot.windSpeedMps[height];
+                const direction = slot.windDirectionDeg[height];
+                return (
+                  <tr key={height}>
+                    <th>{height} m</th>
+                    <td>
+                      {speed.ok
+                        ? windText(speed.value, unit)
+                        : copy.unavailable}
+                    </td>
+                    <td>
+                      {direction.ok
+                        ? copy.windFrom(direction.value)
+                        : copy.unavailable}
+                    </td>
+                    <td>
+                      {height === 10
+                        ? slot.windGusts10mMps.ok
+                          ? windText(slot.windGusts10mMps.value, unit)
+                          : copy.unavailable
+                        : copy.unknownAt(height)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="table-note">{copy.above180}</p>
+      </div>
+      <div className="assessment-reasons">
+        <StatusMark status={result.status} />
+        <ul>
+          {result.reasons.map((reason, index) => (
+            <li key={`${reason.code}-${index}`}>
+              {reasonText(reason, assessment.altitudeM)}
+            </li>
+          ))}
+        </ul>
+        <p>{copy.guidance}</p>
+      </div>
     </section>
   );
 }

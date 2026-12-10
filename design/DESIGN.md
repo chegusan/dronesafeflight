@@ -1,6 +1,6 @@
 # DroneSafeFlight — Design Spec (UI phase)
 
-Status: proposed, pending owner approval. Direction: **TV Weather Map** (Impeccable roll, seed:01f3a1621ebd231d; contract in `.impeccable/surfaces/src-app-tsx.md`). Product truth: `PRODUCT.md`. This file is the input for Google Stitch and the build; the final token record is regenerated from the built UI at finish.
+Status: superseded in part by AD-025 (glassy dark, 2026-12-08): palette kept in dark mode, glass chrome, components per AD-025. Direction: **TV Weather Map** (Impeccable roll, seed:01f3a1621ebd231d; contract in `.impeccable/surfaces/src-app-tsx.md`). Product truth: `PRODUCT.md`. This file is the input for Google Stitch and the build; the final token record is regenerated from the built UI at finish.
 
 ## 1. Non-negotiables
 

@@ -45,6 +45,7 @@ test("timeline selection, hour detail, profiles, windows, limits and display uni
   await expect(page.getByText("Unknown at 120 m")).toBeVisible();
   await expect(page.getByText("No favourable window identified")).toBeVisible();
   await expect(page.getByText(/Pilot review required/).first()).toBeVisible();
+  await page.getByText("Settings", { exact: true }).click();
   await page.getByLabel("Sustained wind limit (km/h)").fill("50");
   await expect(page.getByText(/profile-invalid/).first()).toBeVisible();
   await expect(

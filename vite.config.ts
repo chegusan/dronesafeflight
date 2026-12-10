@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { writeFile } from "node:fs/promises";
 import type { Plugin } from "vite";
 
@@ -24,7 +25,7 @@ function shellManifest(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), shellManifest()],
+  plugins: [react(), tailwindcss(), shellManifest()],
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
   test: { include: ["src/**/*.test.ts"] },
 });
