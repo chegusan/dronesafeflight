@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/legal.css" />
+    <title>Cookies &amp; storage — DroneSafeFlight</title>
+    <script src="/legal.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Legal">
+        <a href="/">← Back to DroneSafeFlight</a
+        ><a href="/privacy.html">Privacy</a
+        ><a href="/cookies.html">Cookies &amp; storage</a
+        ><a href="/terms.html">Terms</a>
+      </nav>
+      <h1>Cookies &amp; storage</h1>
+      <p class="note">
+        DroneSafeFlight sets <strong>no cookies</strong> and uses no analytics,
+        advertising or tracking. That is why there is no cookie banner.
+      </p>
+
+      <h2>What is stored in your browser</h2>
+      <ul>
+        <li>
+          <strong>Local storage key <code>dsf.preferences.v1</code></strong
+          >: your last selected place, drone profile, wind unit and daylight
+          filter. Purpose: remember the settings you chose. Kept until you clear
+          it.
+        </li>
+        <li>
+          <strong>Offline cache <code>dsf-shell-*</code></strong> (service
+          worker): the app's own files (HTML, scripts, styles, font) so the page
+          can open without a connection. Weather forecasts are not cached.
+        </li>
+      </ul>
+      <p>
+        Both are strictly necessary for features you request, so under the
+        ePrivacy rules (Irish S.I. 336/2011, Regulation 5(5)) they do not
+        require consent.
+      </p>
+      <p>
+        Third-party services (Open-Meteo, OpenStreetMap, Vercel) do not set
+        cookies through this app.
+      </p>
+
+      <h2>Remove it</h2>
+      <p>
+        <button type="button" id="clear">
+          Clear DroneSafeFlight data in this browser
+        </button>
+      </p>
+      <p id="clear-status" role="status"></p>
+      <p>You can also clear site data in your browser settings.</p>
+    </main>
+  </body>
+</html>
