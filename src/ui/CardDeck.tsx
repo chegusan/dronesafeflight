@@ -49,6 +49,7 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
           key={item.id}
           id={item.id}
           className="deck-card"
+          contentClassName="deck-card-content"
           aria-label={item.label}
         >
           <div className="deck-card-inner">{item.content}</div>

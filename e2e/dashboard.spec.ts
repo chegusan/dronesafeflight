@@ -107,6 +107,29 @@ test.beforeEach(async ({ page }) => {
   await mockForecast(page);
   await setupLocationStub(page);
 });
+test("map card uses Leaflet with OSM attribution and a marker", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  const map = page.locator(".leaflet-container");
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toBeVisible();
+  await expect(map.locator(".leaflet-marker-icon")).toHaveCount(1);
+  await expect(map.locator(".leaflet-tile-loaded").first()).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await expect(map.locator(".leaflet-control-attribution")).toContainText(
+    "© OpenStreetMap contributors",
+  );
+  await expect(
+    map.getByRole("link", { name: "OpenStreetMap" }),
+  ).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
+});
+
 test("search shows matching locations and selected forecast attribution", async ({
   page,
 }) => {
