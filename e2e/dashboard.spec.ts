@@ -1009,16 +1009,40 @@ test("deck: Flight windows pager, header link and card click centre the card (ta
     await current("Flight windows");
     await centred("windows");
 
-    await pager.getByRole("button", { name: "Hour detail" }).click();
-    await centred("day");
-    const deck = await page.locator(".card-deck").boundingBox();
-    const win = await page.locator("#windows").boundingBox();
-    const x = Math.min(win!.x + 12, deck!.x + deck!.width - 4);
-    const y = win!.y + win!.height / 2;
-    if (hasTouch) await page.touchscreen.tap(x, y);
-    else await page.mouse.click(x, y);
-    await current("Flight windows");
-    await centred("windows");
+    // Settled, then mid-animation (user taps while the deck is still moving).
+    for (const settle of [true, false]) {
+      await pager.getByRole("button", { name: "Hour detail" }).click();
+      if (!settle) {
+        await page.waitForTimeout(250);
+        // Click where the card is *now* (a real tap), in one synchronous step.
+        await page.evaluate(() => {
+          const r = document.getElementById("windows")!.getBoundingClientRect();
+          const x = Math.min(r.left + 12, window.innerWidth - 4);
+          const y = r.top + r.height / 2;
+          document
+            .elementFromPoint(x, y)!
+            .dispatchEvent(
+              new MouseEvent("click", {
+                bubbles: true,
+                clientX: x,
+                clientY: y,
+              }),
+            );
+        });
+        await current("Flight windows");
+        await centred("windows");
+        continue;
+      }
+      await centred("day");
+      const deck = await page.locator(".card-deck").boundingBox();
+      const win = await page.locator("#windows").boundingBox();
+      const x = Math.min(win!.x + 12, deck!.x + deck!.width - 4);
+      const y = win!.y + win!.height / 2;
+      if (hasTouch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      await current("Flight windows");
+      await centred("windows");
+    }
     await context.close();
   }
   await ff?.close();

@@ -12,6 +12,7 @@ type DeckItem = { id: string; label: string; content: ReactNode };
 
 export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
   const deck = useRef<HTMLDivElement>(null);
+  const scrollRun = useRef(0);
   const [active, setActive] = useState(items[1]?.id ?? items[0]?.id ?? "");
 
   // ponytail: scrollTo on layout offsets, not scrollIntoView, which misreads
@@ -23,9 +24,11 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
     setActive(id);
     // Snap off while we animate: an in-flight snap (Firefox) cancels scrollTo.
     root.style.scrollSnapType = "none";
+    const run = ++scrollRun.current;
     const restore = () => {
-      root.style.scrollSnapType = "";
       root.removeEventListener("scrollend", restore);
+      // A newer centre() owns the deck now; re-snapping would cancel it.
+      if (run === scrollRun.current) root.style.scrollSnapType = "";
     };
     root.addEventListener("scrollend", restore);
     setTimeout(restore, 1500); // ponytail: fallback where scrollend is missing (Safari)
@@ -38,7 +41,7 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
   }
 
   // Rotated cards leave gaps where clicks land on the deck itself, so pick the
-  // card under the pointer by x position.
+  // card by x position.
   function centreFromClick(event: MouseEvent<HTMLDivElement>) {
     if (
       (event.target as Element).closest(
@@ -49,10 +52,15 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
     const cards = [
       ...event.currentTarget.querySelectorAll<HTMLElement>(".deck-card"),
     ];
-    const hit = cards.find((card) => {
+    // Nearest card to the pointer, so taps in gaps (or on a moving deck) count.
+    const gap = (card: HTMLElement) => {
       const rect = card.getBoundingClientRect();
-      return event.clientX >= rect.left && event.clientX <= rect.right;
-    });
+      return Math.max(rect.left - event.clientX, event.clientX - rect.right, 0);
+    };
+    const hit = cards.reduce<HTMLElement | undefined>(
+      (best, card) => (!best || gap(card) < gap(best) ? card : best),
+      undefined,
+    );
     if (hit) centre(hit.id);
   }
 
