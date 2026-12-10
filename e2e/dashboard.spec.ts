@@ -1019,15 +1019,13 @@ test("deck: Flight windows pager, header link and card click centre the card (ta
           const r = document.getElementById("windows")!.getBoundingClientRect();
           const x = Math.min(r.left + 12, window.innerWidth - 4);
           const y = r.top + r.height / 2;
-          document
-            .elementFromPoint(x, y)!
-            .dispatchEvent(
-              new MouseEvent("click", {
-                bubbles: true,
-                clientX: x,
-                clientY: y,
-              }),
-            );
+          document.elementFromPoint(x, y)!.dispatchEvent(
+            new MouseEvent("click", {
+              bubbles: true,
+              clientX: x,
+              clientY: y,
+            }),
+          );
         });
         await current("Flight windows");
         await centred("windows");
