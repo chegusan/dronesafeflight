@@ -4,7 +4,14 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "playwright-report/**", "test-results/**"] },
+  {
+    ignores: [
+      "dist/**",
+      ".vercel/**",
+      "playwright-report/**",
+      "test-results/**",
+    ],
+  },
   { files: ["**/*.{js,ts,tsx}"], ...js.configs.recommended },
   ...tseslint.configs.recommended,
   {

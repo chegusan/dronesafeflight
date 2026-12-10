@@ -921,15 +921,15 @@ p {
   display: flex;
   gap: 1rem;
   overflow-x: auto;
-  padding: 1.5rem max(1rem, calc((100% - 22rem) / 2));
+  padding: 1.5rem max(1rem, calc((100% - min(80vw, 24rem)) / 2));
   scroll-snap-type: x mandatory;
   perspective: 900px;
   scrollbar-width: none;
   mask-image: linear-gradient(
     to right,
     transparent,
-    black 2rem,
-    black calc(100% - 2rem),
+    black 0.75rem,
+    black calc(100% - 0.75rem),
     transparent
   );
 }
@@ -959,7 +959,7 @@ p {
 .deck-card {
   --d: 0;
   --ad: 0;
-  flex: 0 0 min(88vw, 24rem);
+  flex: 0 0 min(80vw, 24rem); /* neighbours peek so they can be tapped */
   height: clamp(28rem, 68svh, 40rem);
   display: flex;
   flex-direction: column;
@@ -967,6 +967,8 @@ p {
   scroll-snap-align: center;
   transform: perspective(900px) rotateY(calc(var(--d) * -14deg))
     scale(calc(1 - var(--ad) * 0.06));
+  /* pivot on the edge nearest the centre so side cards still peek in */
+  transform-origin: calc(50% - var(--d) * 50%) center;
   transition: transform 180ms ease;
 }
 

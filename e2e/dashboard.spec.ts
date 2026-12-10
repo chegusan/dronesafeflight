@@ -946,3 +946,64 @@ test("DSF-TC-FCT-004, DSF-TC-PROFILE-001 and DSF-TC-DATA-002 limitation copy, so
   await page.getByLabel("Wind display").selectOption("km/h");
   expect(await labels()).toEqual(before);
 });
+
+test("deck: Flight windows pager, header link and card click centre the card (tablet and phone)", async ({
+  browser,
+}) => {
+  for (const [width, height, hasTouch] of [
+    [1100, 800, false],
+    [390, 844, true],
+  ] as const) {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch,
+    });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date(1796483869000));
+    await mockForecast(page, "favourable");
+    await page.goto("/");
+    await page.getByLabel("Search for a place").fill("Cork");
+    await page.getByRole("button", { name: "Search for a place" }).click();
+    await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+    const pager = page.getByRole("navigation", { name: "Dashboard cards" });
+    const current = (name: string) =>
+      expect(pager.getByRole("button", { name })).toHaveAttribute(
+        "aria-current",
+        "true",
+      );
+    const centred = (id: string) =>
+      expect
+        .poll(() =>
+          page.evaluate((cardId) => {
+            const deck = document.querySelector(".card-deck")!;
+            const card = document.getElementById(cardId)!;
+            const d = deck.getBoundingClientRect();
+            const c = card.getBoundingClientRect();
+            return Math.abs(c.left + c.width / 2 - (d.left + d.width / 2));
+          }, id),
+        )
+        .toBeLessThan(24);
+
+    await pager.getByRole("button", { name: "Flight windows" }).click();
+    await current("Flight windows");
+    await centred("windows");
+
+    await pager.getByRole("button", { name: "Hour detail" }).click();
+    await centred("day");
+    await page.locator('a[href="#windows"]').first().click();
+    await current("Flight windows");
+    await centred("windows");
+
+    await pager.getByRole("button", { name: "Hour detail" }).click();
+    await centred("day");
+    const deck = await page.locator(".card-deck").boundingBox();
+    const win = await page.locator("#windows").boundingBox();
+    const x = Math.min(win!.x + 12, deck!.x + deck!.width - 4);
+    const y = win!.y + win!.height / 2;
+    if (hasTouch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await current("Flight windows");
+    await centred("windows");
+    await context.close();
+  }
+});

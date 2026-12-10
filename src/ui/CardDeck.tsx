@@ -14,25 +14,52 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
   const deck = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(items[1]?.id ?? items[0]?.id ?? "");
 
-  function centre(card: HTMLElement) {
-    card.scrollIntoView({
+  // ponytail: scrollTo on layout offsets, not scrollIntoView, which misreads
+  // rotated cards and differs across browsers inside a snap container.
+  function centre(id: string) {
+    const root = deck.current;
+    const card = document.getElementById(id);
+    if (!root || !card || !root.contains(card)) return;
+    setActive(id);
+    root.scrollTo({
+      left: card.offsetLeft - (root.clientWidth - card.offsetWidth) / 2,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth",
-      block: "nearest",
-      inline: "center",
     });
   }
 
-  function centreFromCard(event: MouseEvent<HTMLElement>) {
+  // Rotated cards leave gaps where clicks land on the deck itself, so pick the
+  // card under the pointer by x position.
+  function centreFromClick(event: MouseEvent<HTMLDivElement>) {
     if (
       (event.target as Element).closest(
         "a, button, input, select, textarea, summary, .leaflet-container",
       )
     )
       return;
-    centre(event.currentTarget);
+    const cards = [
+      ...event.currentTarget.querySelectorAll<HTMLElement>(".deck-card"),
+    ];
+    const hit = cards.find((card) => {
+      const rect = card.getBoundingClientRect();
+      return event.clientX >= rect.left && event.clientX <= rect.right;
+    });
+    if (hit) centre(hit.id);
   }
+
+  // Header links (#map, #day, #windows) also bring their card to the centre.
+  useEffect(() => {
+    const onLink = (event: globalThis.MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.("a[href^='#']");
+      const id = link?.getAttribute("href")?.slice(1);
+      // Wait for the browser's own anchor jump, which would cancel ours.
+      if (id && items.some((item) => item.id === id))
+        requestAnimationFrame(() => centre(id));
+    };
+    document.addEventListener("click", onLink);
+    return () => document.removeEventListener("click", onLink);
+  });
 
   useEffect(() => {
     const root = deck.current;
@@ -76,7 +103,12 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
 
   return (
     <div className="deck-shell">
-      <div ref={deck} className="card-deck" aria-label={copy.dashboardCards}>
+      <div
+        ref={deck}
+        className="card-deck"
+        aria-label={copy.dashboardCards}
+        onClick={centreFromClick}
+      >
         {items.map((item) => (
           <Glass
             key={item.id}
@@ -84,7 +116,6 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
             className="deck-card"
             contentClassName="deck-card-content"
             aria-label={item.label}
-            onClick={centreFromCard}
           >
             <div className="deck-card-inner">{item.content}</div>
           </Glass>
@@ -96,10 +127,7 @@ export default function CardDeck({ items }: { items: readonly DeckItem[] }) {
             key={item.id}
             type="button"
             aria-current={active === item.id ? "true" : undefined}
-            onClick={() => {
-              const card = document.getElementById(item.id);
-              if (card) centre(card);
-            }}
+            onClick={() => centre(item.id)}
           >
             {item.label}
           </button>
