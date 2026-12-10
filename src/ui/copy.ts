@@ -56,6 +56,8 @@ export const copy = {
   cookies: "Cookies & storage",
   terms: "Terms",
   unavailable: "Unavailable",
+  sunrise: "Sunrise",
+  sunset: "Sunset",
   profiles: BUILT_IN_PROFILES,
   timeline: "72-hour forecast timeline",
   earlierHours: "Earlier hours",

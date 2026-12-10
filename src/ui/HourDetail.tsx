@@ -1,4 +1,11 @@
-import { CloudRain, Eye, Gauge, Thermometer } from "lucide-react";
+import {
+  CloudRain,
+  Eye,
+  Gauge,
+  Sunrise,
+  Sunset,
+  Thermometer,
+} from "lucide-react";
 import type { Assessment } from "../domain/assessment/types";
 import type { Forecast, Reading } from "../domain/weather/types";
 import { copy } from "./copy";
@@ -35,6 +42,14 @@ export default function HourDetail({
       </section>
     );
 
+  // SRS-WEA-003: sunrise/sunset for the selected hour's local date.
+  const day = forecast.daily.find(
+    ({ date }) =>
+      localDate(date, forecast.timezone) ===
+      localDate(slot.time, forecast.timezone),
+  );
+  const sunText = (value: Reading | undefined) =>
+    value?.ok ? localTime(value.value, forecast.timezone) : copy.unavailable;
   const metrics = [
     {
       label: copy.temperature,
@@ -67,6 +82,8 @@ export default function HourDetail({
         : copy.unavailable,
       Icon: Gauge,
     },
+    { label: copy.sunrise, value: sunText(day?.sunrise), Icon: Sunrise },
+    { label: copy.sunset, value: sunText(day?.sunset), Icon: Sunset },
   ];
 
   return (

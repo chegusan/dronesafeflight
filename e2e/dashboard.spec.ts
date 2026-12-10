@@ -874,3 +874,75 @@ test("mobile 390px layout has no horizontal overflow and supports touch tap", as
   ).toBe(true);
   await context.close();
 });
+
+test("DSF-TC-WEA-002 hour detail shows sunrise and sunset in local time, Unavailable when missing", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(1796483869000));
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  const detail = page.locator(".hour-detail");
+  await expect(
+    detail.locator(".metric-tile", { hasText: "Sunrise" }),
+  ).toContainText("08:24");
+  await expect(
+    detail.locator(".metric-tile", { hasText: "Sunset" }),
+  ).toContainText("16:24");
+
+  const body = forecastJson("favourable") as {
+    daily: { sunset: (number | null)[] };
+  };
+  body.daily.sunset = body.daily.sunset.map(() => null);
+  await page.route("https://api.open-meteo.com/v1/forecast**", (route) =>
+    route.fulfill({ json: body }),
+  );
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(
+    detail.locator(".metric-tile", { hasText: "Sunset" }),
+  ).toContainText("Unavailable");
+  await expect(
+    detail.locator(".metric-tile", { hasText: "Sunrise" }),
+  ).toContainText("08:24");
+});
+
+test("DSF-TC-FCT-004, DSF-TC-PROFILE-001 and DSF-TC-DATA-002 limitation copy, sourced facts and unit-invariant statuses", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(1796483869000));
+  await mockForecast(page, "favourable");
+  await page.goto("/");
+  await page.getByLabel("Search for a place").fill("Cork");
+  await page.getByRole("button", { name: "Search for a place" }).click();
+  await page.getByRole("button", { name: /Cork, Munster, Ireland/ }).click();
+  await page.getByLabel("Drone profile").selectOption("dji-mini-5-pro");
+  await expect(page.locator("body")).toContainText(
+    "does not guarantee continuous suitable conditions",
+  );
+  await expect(page.locator("body")).toContainText(
+    "Forecasts are estimates and may differ",
+  );
+  await page.locator("summary", { hasText: "Settings" }).click();
+  await expect(
+    page.getByText("Manufacturer facts (reference only)"),
+  ).toBeVisible();
+  const sources = page.getByRole("link", { name: "Manufacturer source" });
+  expect(await sources.count()).toBeGreaterThan(0);
+  for (const href of await sources.evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") ?? ""),
+  ))
+    expect(href).toMatch(/^https:\/\//);
+  const labels = () =>
+    page
+      .locator(".timeline-hour")
+      .evaluateAll((hours) =>
+        hours.map((hour) => hour.getAttribute("aria-label")),
+      );
+  const before = await labels();
+  await page.getByLabel("Wind display").selectOption("m/s");
+  expect(await labels()).toEqual(before);
+  await page.getByLabel("Wind display").selectOption("km/h");
+  expect(await labels()).toEqual(before);
+});
